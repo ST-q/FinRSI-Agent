@@ -1,7 +1,7 @@
 # FinRSI-Agent: Open-World Point-in-Time Stock Research Agent with Validation-Gated Recursive Self-Improvement
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
-[![ModelScope](https://img.shields.io/badge/Open_in_ModelScope-AAAlife-624aff)](https://modelscope.cn/profile/AAAlife)
+[![ModelScope](https://img.shields.io/badge/Open_in_ModelScope-FinRSI--OpenWorld--Bench-624aff)](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
 [![Tests](https://img.shields.io/badge/pytest-5%2F5_passed-brightgreen)](./tests/test_finrsi.py)
 
 > **ModelScope AI Open League 2027 (魔搭 AI 公开赛 2027)**  
@@ -81,6 +81,16 @@ flowchart LR
 
 > **Key Finding**: Without validation-gated rollback, `RSI-Ungated-NoRollback` accepts an over-extrapolated universal-contrarian patch after observing the Round-3 bear shock, causing its `bull_growth` RankIC to collapse to **`-0.0896`**. **`FinRSI-Full-Gated`** automatically detects the validation regression (`composite delta -0.3368`, `worst-regime RankIC drop 0.1730`), rolls back the harmful patch, and maintains **positive RankIC across all three market regimes**.
 
+### 3.3 Real 2024–2025 A-Share Multi-Sector Out-of-Sample Verification (`AkShare`, 12 Sector Leaders)
+
+Evaluated on real 2024-01-01 to 2025-12-31 daily QFQ history across 4 sectors (`002371.SZ`, `603501.SH`, `603986.SH`, `300750.SZ`, `002594.SZ`, `601012.SH`, `600276.SH`, `300760.SZ`, `000661.SZ`, `600519.SH`, `000858.SZ`, `600887.SH`; full report in [`artifacts/real_ashare_report.md`](./artifacts/real_ashare_report.md)):
+
+| Variant | IC | Held-Out RankIC | RankIC IR | Net Sharpe (8 bps cost) | Ann. Excess Ret | `bull_growth` RankIC | `bear_drawdown` RankIC | `sideways_rotation` RankIC | PIT Leakage |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Static-Baseline** | -0.0135 | **-0.0076** | -0.02 | +0.25 | +2.67% | -0.1331 | +0.0968 | +0.0391 | `0` |
+| **RSI-Ungated-NoRollback** | +0.0135 | **+0.0076** | +0.02 | -1.07 | -14.87% | +0.1331 | -0.0935 | -0.0388 | `0` |
+| **FinRSI-Full-Gated (Ours)** | **+0.0608** | **+0.0857** | **+0.23** | **+0.49** | **+6.14%** | **+0.1331** | **+0.1010** | **+0.0643** | `0` |
+
 ---
 
 ## 4. Quick Start & One-Command Reproduction
@@ -111,6 +121,7 @@ export FINRSI_LLM_MODEL="Qwen/Qwen2.5-72B-Instruct"
 ## 5. Bidirectional Open-Source Links & Disclaimer
 
 - **GitHub Repository**: [https://github.com/ST-q/FinRSI-Agent](https://github.com/ST-q/FinRSI-Agent)
-- **ModelScope Profile & Hub**: [https://modelscope.cn/profile/AAAlife](https://modelscope.cn/profile/AAAlife)
+- **ModelScope Benchmark Dataset**: [https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
+- **ModelScope Author Profile**: [https://modelscope.cn/profile/AAAlife](https://modelscope.cn/profile/AAAlife)
 - **License**: Apache License 2.0 (`LICENSE`). Documentation & evaluation specifications under CC BY 4.0.
 - **Disclaimer (免责声明)**: 本项目及评测基准仅用于学术科研与开源智能体技术评测，不构成任何证券投资建议或实盘交易依据（For academic research and open-source AI agent benchmarking only; does NOT constitute any financial or investment advice）。

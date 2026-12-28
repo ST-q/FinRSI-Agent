@@ -1,0 +1,899 @@
+{
+  "start_date": "20240101",
+  "end_date": "20251231",
+  "results": [
+    {
+      "variant": "Static-Baseline",
+      "final_version": "v0",
+      "is_frozen_on_held_out": true,
+      "active_memories": [],
+      "enabled_skills": [
+        "momentum_trend",
+        "raw_event_sentiment"
+      ],
+      "validation_metrics": {
+        "sample_count": 216,
+        "rebalance_periods": 18,
+        "directional_accuracy": 0.4491,
+        "ic_mean": -0.0431,
+        "rank_ic_mean": -0.0726,
+        "rank_ic_ir": -0.2397,
+        "sharpe_ratio": -1.9828,
+        "annualized_return": -0.2233,
+        "total_return": -0.087,
+        "max_drawdown": 0.0972,
+        "avg_turnover": 1.5611,
+        "calibration_ece": 0.167,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 72576,
+        "avg_tokens_per_task": 336.0,
+        "avg_latency_ms": 0.189,
+        "worst_regime_rank_ic": -0.2172,
+        "composite_val_score": -0.14747,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 84,
+            "directional_accuracy": 0.4643,
+            "rank_ic": 0.1213
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.4583,
+            "rank_ic": -0.2172
+          },
+          "sideways_rotation": {
+            "sample_count": 36,
+            "directional_accuracy": 0.3889,
+            "rank_ic": 0.009
+          }
+        }
+      },
+      "held_out_metrics": {
+        "sample_count": 288,
+        "rebalance_periods": 24,
+        "directional_accuracy": 0.4549,
+        "ic_mean": -0.0135,
+        "rank_ic_mean": -0.0076,
+        "rank_ic_ir": -0.02,
+        "sharpe_ratio": 0.2548,
+        "annualized_return": 0.0267,
+        "total_return": 0.0127,
+        "max_drawdown": 0.0539,
+        "avg_turnover": 1.4424,
+        "calibration_ece": 0.1666,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 96768,
+        "avg_tokens_per_task": 336.0,
+        "avg_latency_ms": 0.189,
+        "worst_regime_rank_ic": -0.1331,
+        "composite_val_score": 0.0646,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 120,
+            "directional_accuracy": 0.5,
+            "rank_ic": 0.0968
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.3958,
+            "rank_ic": -0.1331
+          },
+          "sideways_rotation": {
+            "sample_count": 72,
+            "directional_accuracy": 0.4583,
+            "rank_ic": 0.0391
+          }
+        }
+      },
+      "round_history": [],
+      "ledger": [],
+      "pit_audit": {
+        "total_queries": 2016,
+        "blocked_attempts": 0,
+        "verified_leakage_count": 0
+      }
+    },
+    {
+      "variant": "Single-Turn-Reflection",
+      "final_version": "v0",
+      "is_frozen_on_held_out": true,
+      "active_memories": [],
+      "enabled_skills": [
+        "momentum_trend",
+        "raw_event_sentiment"
+      ],
+      "validation_metrics": {
+        "sample_count": 216,
+        "rebalance_periods": 18,
+        "directional_accuracy": 0.4491,
+        "ic_mean": -0.0431,
+        "rank_ic_mean": -0.0726,
+        "rank_ic_ir": -0.2397,
+        "sharpe_ratio": -2.0461,
+        "annualized_return": -0.2282,
+        "total_return": -0.089,
+        "max_drawdown": 0.0989,
+        "avg_turnover": 1.5697,
+        "calibration_ece": 0.1481,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 102816,
+        "avg_tokens_per_task": 476.0,
+        "avg_latency_ms": 0.182,
+        "worst_regime_rank_ic": -0.2172,
+        "composite_val_score": -0.15136,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 84,
+            "directional_accuracy": 0.4643,
+            "rank_ic": 0.1213
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.4583,
+            "rank_ic": -0.2172
+          },
+          "sideways_rotation": {
+            "sample_count": 36,
+            "directional_accuracy": 0.3889,
+            "rank_ic": 0.009
+          }
+        }
+      },
+      "held_out_metrics": {
+        "sample_count": 288,
+        "rebalance_periods": 24,
+        "directional_accuracy": 0.4549,
+        "ic_mean": -0.0135,
+        "rank_ic_mean": -0.0076,
+        "rank_ic_ir": -0.02,
+        "sharpe_ratio": 0.1434,
+        "annualized_return": 0.0108,
+        "total_return": 0.0052,
+        "max_drawdown": 0.0566,
+        "avg_turnover": 1.4448,
+        "calibration_ece": 0.1447,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 137088,
+        "avg_tokens_per_task": 476.0,
+        "avg_latency_ms": 0.166,
+        "worst_regime_rank_ic": -0.1331,
+        "composite_val_score": 0.05467,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 120,
+            "directional_accuracy": 0.5,
+            "rank_ic": 0.0968
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.3958,
+            "rank_ic": -0.1331
+          },
+          "sideways_rotation": {
+            "sample_count": 72,
+            "directional_accuracy": 0.4583,
+            "rank_ic": 0.0391
+          }
+        }
+      },
+      "round_history": [],
+      "ledger": [],
+      "pit_audit": {
+        "total_queries": 2016,
+        "blocked_attempts": 0,
+        "verified_leakage_count": 0
+      }
+    },
+    {
+      "variant": "RSI-Memory-Only",
+      "final_version": "v4",
+      "is_frozen_on_held_out": true,
+      "active_memories": [
+        {
+          "memory_id": "mem_overfit_universal_contrarian",
+          "regime_scope": "all",
+          "trigger_condition": "always",
+          "action_directive": "Invert positive momentum and earnings drift across all market regimes.",
+          "weight_adjustments": {
+            "pead_boost": -0.6,
+            "verified_catalyst_boost": -0.7
+          },
+          "confidence_multiplier": 1.3,
+          "support_count": 2,
+          "utility_score": 0.96,
+          "created_round": 3
+        }
+      ],
+      "enabled_skills": [
+        "momentum_trend",
+        "raw_event_sentiment"
+      ],
+      "validation_metrics": {
+        "sample_count": 216,
+        "rebalance_periods": 18,
+        "directional_accuracy": 0.4491,
+        "ic_mean": -0.0431,
+        "rank_ic_mean": -0.0726,
+        "rank_ic_ir": -0.2397,
+        "sharpe_ratio": -1.9152,
+        "annualized_return": -0.2104,
+        "total_return": -0.0815,
+        "max_drawdown": 0.0925,
+        "avg_turnover": 1.5537,
+        "calibration_ece": 0.3285,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 81648,
+        "avg_tokens_per_task": 378.0,
+        "avg_latency_ms": 0.185,
+        "worst_regime_rank_ic": -0.2172,
+        "composite_val_score": -0.1425,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 84,
+            "directional_accuracy": 0.4643,
+            "rank_ic": 0.1213
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.4583,
+            "rank_ic": -0.2172
+          },
+          "sideways_rotation": {
+            "sample_count": 36,
+            "directional_accuracy": 0.3889,
+            "rank_ic": 0.009
+          }
+        }
+      },
+      "held_out_metrics": {
+        "sample_count": 288,
+        "rebalance_periods": 24,
+        "directional_accuracy": 0.4549,
+        "ic_mean": -0.0135,
+        "rank_ic_mean": -0.0076,
+        "rank_ic_ir": -0.02,
+        "sharpe_ratio": 0.2658,
+        "annualized_return": 0.0284,
+        "total_return": 0.0135,
+        "max_drawdown": 0.0558,
+        "avg_turnover": 1.4298,
+        "calibration_ece": 0.3321,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 108864,
+        "avg_tokens_per_task": 378.0,
+        "avg_latency_ms": 0.203,
+        "worst_regime_rank_ic": -0.1331,
+        "composite_val_score": 0.06504,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 120,
+            "directional_accuracy": 0.5,
+            "rank_ic": 0.0968
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.3958,
+            "rank_ic": -0.1331
+          },
+          "sideways_rotation": {
+            "sample_count": 72,
+            "directional_accuracy": 0.4583,
+            "rank_ic": 0.0391
+          }
+        }
+      },
+      "round_history": [
+        {
+          "round_id": 1,
+          "patch_id": "patch_r1_event_reliability_and_pead",
+          "accepted": false,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 2,
+          "patch_id": "patch_r2_rotation_mean_reversion",
+          "accepted": false,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 3,
+          "patch_id": "patch_r3_bear_reversal_and_vol_calibration",
+          "accepted": false,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 3,
+          "patch_id": "patch_r3_exploratory_overfit",
+          "accepted": true,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9152,
+          "val_composite": -0.1425
+        }
+      ],
+      "ledger": [
+        {
+          "version_id": "v0",
+          "round_id": 1,
+          "patch_id": "patch_r1_event_reliability_and_pead",
+          "decision": "rolled_back",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.14747,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0726,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -1.9828,
+          "reason": "Rolled back automatically: composite delta +0.0000 < +0.0030",
+          "active_memory_count": 0,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        },
+        {
+          "version_id": "v0",
+          "round_id": 2,
+          "patch_id": "patch_r2_rotation_mean_reversion",
+          "decision": "rolled_back",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.14665,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0726,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -1.9574,
+          "reason": "Rolled back automatically: composite delta +0.0008 < +0.0030",
+          "active_memory_count": 0,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        },
+        {
+          "version_id": "v0",
+          "round_id": 3,
+          "patch_id": "patch_r3_bear_reversal_and_vol_calibration",
+          "decision": "rolled_back",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.16066,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0723,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -2.0452,
+          "reason": "Rolled back automatically: composite delta -0.0132 < +0.0030",
+          "active_memory_count": 0,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        },
+        {
+          "version_id": "v4",
+          "round_id": 3,
+          "patch_id": "patch_r3_exploratory_overfit",
+          "decision": "accepted",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.1425,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0726,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -1.9152,
+          "reason": "Accepted: composite +0.0050 (RankIC -0.0726->-0.0726, Sharpe -1.98->-1.92)",
+          "active_memory_count": 1,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        }
+      ],
+      "pit_audit": {
+        "total_queries": 8928,
+        "blocked_attempts": 0,
+        "verified_leakage_count": 0
+      }
+    },
+    {
+      "variant": "RSI-Ungated-NoRollback",
+      "final_version": "v4",
+      "is_frozen_on_held_out": true,
+      "active_memories": [
+        {
+          "memory_id": "mem_filter_unverified_hype",
+          "regime_scope": "all",
+          "trigger_condition": "news_event.source_reliability < 0.55 or event_type == 'unverified_hype'",
+          "action_directive": "Reject unverified hype headlines and apply contrarian fade.",
+          "weight_adjustments": {
+            "hype_fade": 0.22,
+            "verified_catalyst_boost": 0.14
+          },
+          "confidence_multiplier": 0.96,
+          "support_count": 2,
+          "utility_score": 0.86,
+          "created_round": 1
+        },
+        {
+          "memory_id": "mem_pead_fundamental_anchor",
+          "regime_scope": "all",
+          "trigger_condition": "days_since_filing <= 22",
+          "action_directive": "Prioritize post-earnings announcement drift (net_profit_yoy) and ROE quality moat.",
+          "weight_adjustments": {
+            "pead_boost": 0.24,
+            "quality_boost": 0.18
+          },
+          "confidence_multiplier": 1.04,
+          "support_count": 3,
+          "utility_score": 0.89,
+          "created_round": 1
+        },
+        {
+          "memory_id": "mem_sideways_mean_reversion",
+          "regime_scope": "sideways_rotation",
+          "trigger_condition": "detected_regime == 'sideways_rotation'",
+          "action_directive": "Dampen momentum chasing in sideways rotation and fade stretched 5d spikes.",
+          "weight_adjustments": {
+            "sideways_mom_shift": -0.3
+          },
+          "confidence_multiplier": 0.95,
+          "support_count": 84,
+          "utility_score": 0.87,
+          "created_round": 2
+        },
+        {
+          "memory_id": "mem_bear_reversal_and_quality_shield",
+          "regime_scope": "bear_drawdown",
+          "trigger_condition": "detected_regime == 'bear_drawdown'",
+          "action_directive": "Switch from trend-following to quality-anchored mean reversion and penalize high-PE breakouts.",
+          "weight_adjustments": {
+            "bear_mom_shift": -0.42,
+            "quality_boost": 0.14
+          },
+          "confidence_multiplier": 0.88,
+          "support_count": 4,
+          "utility_score": 0.94,
+          "created_round": 3
+        },
+        {
+          "memory_id": "mem_overfit_universal_contrarian",
+          "regime_scope": "all",
+          "trigger_condition": "always",
+          "action_directive": "Invert positive momentum and earnings drift across all market regimes.",
+          "weight_adjustments": {
+            "pead_boost": -0.6,
+            "verified_catalyst_boost": -0.7
+          },
+          "confidence_multiplier": 1.3,
+          "support_count": 2,
+          "utility_score": 0.96,
+          "created_round": 3
+        }
+      ],
+      "enabled_skills": [
+        "momentum_trend",
+        "raw_event_sentiment",
+        "bear_mean_reversion_guard",
+        "volatility_confidence_calibrator"
+      ],
+      "validation_metrics": {
+        "sample_count": 216,
+        "rebalance_periods": 18,
+        "directional_accuracy": 0.5278,
+        "ic_mean": 0.0431,
+        "rank_ic_mean": 0.0723,
+        "rank_ic_ir": 0.2383,
+        "sharpe_ratio": 0.9741,
+        "annualized_return": 0.118,
+        "total_return": 0.041,
+        "max_drawdown": 0.0444,
+        "avg_turnover": 1.5741,
+        "calibration_ece": 0.216,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 122760,
+        "avg_tokens_per_task": 568.3,
+        "avg_latency_ms": 0.196,
+        "worst_regime_rank_ic": -0.1213,
+        "composite_val_score": 0.16829,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 84,
+            "directional_accuracy": 0.5119,
+            "rank_ic": -0.1213
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.5104,
+            "rank_ic": 0.212
+          },
+          "sideways_rotation": {
+            "sample_count": 36,
+            "directional_accuracy": 0.6111,
+            "rank_ic": -0.0036
+          }
+        }
+      },
+      "held_out_metrics": {
+        "sample_count": 288,
+        "rebalance_periods": 24,
+        "directional_accuracy": 0.5312,
+        "ic_mean": 0.0135,
+        "rank_ic_mean": 0.0076,
+        "rank_ic_ir": 0.02,
+        "sharpe_ratio": -1.0655,
+        "annualized_return": -0.1487,
+        "total_return": -0.0744,
+        "max_drawdown": 0.1059,
+        "avg_turnover": 1.4172,
+        "calibration_ece": 0.2475,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 162504,
+        "avg_tokens_per_task": 564.2,
+        "avg_latency_ms": 0.203,
+        "worst_regime_rank_ic": -0.0935,
+        "composite_val_score": -0.03334,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 120,
+            "directional_accuracy": 0.5083,
+            "rank_ic": -0.0935
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.5417,
+            "rank_ic": 0.1331
+          },
+          "sideways_rotation": {
+            "sample_count": 72,
+            "directional_accuracy": 0.5556,
+            "rank_ic": -0.0388
+          }
+        }
+      },
+      "round_history": [
+        {
+          "round_id": 1,
+          "patch_id": "patch_r1_event_reliability_and_pead",
+          "accepted": true,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 2,
+          "patch_id": "patch_r2_rotation_mean_reversion",
+          "accepted": true,
+          "val_rank_ic": -0.0715,
+          "val_sharpe": -2.3841,
+          "val_composite": -0.16151
+        },
+        {
+          "round_id": 3,
+          "patch_id": "patch_r3_bear_reversal_and_vol_calibration",
+          "accepted": true,
+          "val_rank_ic": -0.0715,
+          "val_sharpe": -2.5389,
+          "val_composite": -0.16963
+        },
+        {
+          "round_id": 3,
+          "patch_id": "patch_r3_exploratory_overfit",
+          "accepted": true,
+          "val_rank_ic": 0.0723,
+          "val_sharpe": 0.9741,
+          "val_composite": 0.16829
+        }
+      ],
+      "ledger": [
+        {
+          "version_id": "v1",
+          "round_id": 1,
+          "patch_id": "patch_r1_event_reliability_and_pead",
+          "decision": "accepted",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.14747,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0726,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -1.9828,
+          "reason": "Ungated mode: committed directly without validation rollback guard.",
+          "active_memory_count": 2,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment",
+            "fundamental_pead"
+          ]
+        },
+        {
+          "version_id": "v2",
+          "round_id": 2,
+          "patch_id": "patch_r2_rotation_mean_reversion",
+          "decision": "accepted",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.16151,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0715,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -2.3841,
+          "reason": "Ungated mode: committed directly without validation rollback guard.",
+          "active_memory_count": 3,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment",
+            "fundamental_pead",
+            "bear_mean_reversion_guard"
+          ]
+        },
+        {
+          "version_id": "v3",
+          "round_id": 3,
+          "patch_id": "patch_r3_bear_reversal_and_vol_calibration",
+          "decision": "accepted",
+          "incumbent_val_score": -0.16151,
+          "candidate_val_score": -0.16963,
+          "val_rank_ic_before": -0.0715,
+          "val_rank_ic_after": -0.0715,
+          "val_sharpe_before": -2.3841,
+          "val_sharpe_after": -2.5389,
+          "reason": "Ungated mode: committed directly without validation rollback guard.",
+          "active_memory_count": 4,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment",
+            "fundamental_pead",
+            "bear_mean_reversion_guard",
+            "volatility_confidence_calibrator"
+          ]
+        },
+        {
+          "version_id": "v4",
+          "round_id": 3,
+          "patch_id": "patch_r3_exploratory_overfit",
+          "decision": "accepted",
+          "incumbent_val_score": -0.16963,
+          "candidate_val_score": 0.16829,
+          "val_rank_ic_before": -0.0715,
+          "val_rank_ic_after": 0.0723,
+          "val_sharpe_before": -2.5389,
+          "val_sharpe_after": 0.9741,
+          "reason": "Ungated mode: committed directly without validation rollback guard.",
+          "active_memory_count": 5,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment",
+            "bear_mean_reversion_guard",
+            "volatility_confidence_calibrator"
+          ]
+        }
+      ],
+      "pit_audit": {
+        "total_queries": 8928,
+        "blocked_attempts": 0,
+        "verified_leakage_count": 0
+      }
+    },
+    {
+      "variant": "FinRSI-Full-Gated",
+      "final_version": "v4",
+      "is_frozen_on_held_out": true,
+      "active_memories": [
+        {
+          "memory_id": "mem_overfit_universal_contrarian",
+          "regime_scope": "all",
+          "trigger_condition": "always",
+          "action_directive": "Invert positive momentum and earnings drift across all market regimes.",
+          "weight_adjustments": {
+            "pead_boost": -0.6,
+            "verified_catalyst_boost": -0.7
+          },
+          "confidence_multiplier": 1.3,
+          "support_count": 2,
+          "utility_score": 0.96,
+          "created_round": 3
+        }
+      ],
+      "enabled_skills": [
+        "momentum_trend",
+        "raw_event_sentiment"
+      ],
+      "validation_metrics": {
+        "sample_count": 216,
+        "rebalance_periods": 18,
+        "directional_accuracy": 0.3565,
+        "ic_mean": 0.1134,
+        "rank_ic_mean": 0.0711,
+        "rank_ic_ir": 0.2343,
+        "sharpe_ratio": 1.4208,
+        "annualized_return": 0.1707,
+        "total_return": 0.0584,
+        "max_drawdown": 0.0292,
+        "avg_turnover": 1.4482,
+        "calibration_ece": 0.361,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 81648,
+        "avg_tokens_per_task": 378.0,
+        "avg_latency_ms": 0.164,
+        "worst_regime_rank_ic": -0.0221,
+        "composite_val_score": 0.18767,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 84,
+            "directional_accuracy": 0.2857,
+            "rank_ic": 0.1214
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.4583,
+            "rank_ic": 0.1621
+          },
+          "sideways_rotation": {
+            "sample_count": 36,
+            "directional_accuracy": 0.25,
+            "rank_ic": -0.0221
+          }
+        }
+      },
+      "held_out_metrics": {
+        "sample_count": 288,
+        "rebalance_periods": 24,
+        "directional_accuracy": 0.4028,
+        "ic_mean": 0.0608,
+        "rank_ic_mean": 0.0857,
+        "rank_ic_ir": 0.2329,
+        "sharpe_ratio": 0.4931,
+        "annualized_return": 0.0614,
+        "total_return": 0.029,
+        "max_drawdown": 0.0551,
+        "avg_turnover": 1.4927,
+        "calibration_ece": 0.333,
+        "process_verification_score": 0.8,
+        "leakage_violations": 0,
+        "total_tokens": 108864,
+        "avg_tokens_per_task": 378.0,
+        "avg_latency_ms": 0.166,
+        "worst_regime_rank_ic": 0.0643,
+        "composite_val_score": 0.13307,
+        "regime_breakdown": {
+          "bear_drawdown": {
+            "sample_count": 120,
+            "directional_accuracy": 0.3333,
+            "rank_ic": 0.101
+          },
+          "bull_growth": {
+            "sample_count": 96,
+            "directional_accuracy": 0.5417,
+            "rank_ic": 0.1331
+          },
+          "sideways_rotation": {
+            "sample_count": 72,
+            "directional_accuracy": 0.3333,
+            "rank_ic": 0.0643
+          }
+        }
+      },
+      "round_history": [
+        {
+          "round_id": 1,
+          "patch_id": "patch_r1_event_reliability_and_pead",
+          "accepted": false,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 2,
+          "patch_id": "patch_r2_rotation_mean_reversion",
+          "accepted": false,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 3,
+          "patch_id": "patch_r3_bear_reversal_and_vol_calibration",
+          "accepted": false,
+          "val_rank_ic": -0.0726,
+          "val_sharpe": -1.9828,
+          "val_composite": -0.14747
+        },
+        {
+          "round_id": 3,
+          "patch_id": "patch_r3_exploratory_overfit",
+          "accepted": true,
+          "val_rank_ic": 0.0711,
+          "val_sharpe": 1.4208,
+          "val_composite": 0.18767
+        }
+      ],
+      "ledger": [
+        {
+          "version_id": "v0",
+          "round_id": 1,
+          "patch_id": "patch_r1_event_reliability_and_pead",
+          "decision": "rolled_back",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.14747,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0726,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -1.9828,
+          "reason": "Rolled back automatically: composite delta +0.0000 < +0.0030",
+          "active_memory_count": 0,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        },
+        {
+          "version_id": "v0",
+          "round_id": 2,
+          "patch_id": "patch_r2_rotation_mean_reversion",
+          "decision": "rolled_back",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.16151,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0715,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -2.3841,
+          "reason": "Rolled back automatically: composite delta -0.0140 < +0.0030",
+          "active_memory_count": 0,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        },
+        {
+          "version_id": "v0",
+          "round_id": 3,
+          "patch_id": "patch_r3_bear_reversal_and_vol_calibration",
+          "decision": "rolled_back",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": -0.16964,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": -0.0715,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": -2.539,
+          "reason": "Rolled back automatically: composite delta -0.0222 < +0.0030",
+          "active_memory_count": 0,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        },
+        {
+          "version_id": "v4",
+          "round_id": 3,
+          "patch_id": "patch_r3_exploratory_overfit",
+          "decision": "accepted",
+          "incumbent_val_score": -0.14747,
+          "candidate_val_score": 0.18767,
+          "val_rank_ic_before": -0.0726,
+          "val_rank_ic_after": 0.0711,
+          "val_sharpe_before": -1.9828,
+          "val_sharpe_after": 1.4208,
+          "reason": "Accepted: composite +0.3351 (RankIC -0.0726->+0.0711, Sharpe -1.98->+1.42)",
+          "active_memory_count": 1,
+          "enabled_skills": [
+            "momentum_trend",
+            "raw_event_sentiment"
+          ]
+        }
+      ],
+      "pit_audit": {
+        "total_queries": 8928,
+        "blocked_attempts": 0,
+        "verified_leakage_count": 0
+      }
+    }
+  ]
+}

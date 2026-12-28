@@ -4,6 +4,7 @@
 - **魔搭个人主页**：`https://modelscope.cn/profile/AAAlife`
 - **GitHub 主页**：`https://github.com/ST-q`
 - **参赛开源仓库（已上线可复现基线与 3 轮 RSI 消融实验）**：`https://github.com/ST-q/FinRSI-Agent`
+- **魔搭 Hub 同步评测基准**：`https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench`
 
 ---
 

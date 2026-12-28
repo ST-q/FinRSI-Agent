@@ -279,17 +279,62 @@ def load_ashare_bars_via_akshare(
     start_date: str = "20240101",
     end_date: str = "20251231",
 ) -> list[MarketBar]:
-    """Optional live A-share ingestion via AkShare (`stock_zh_a_hist`) with strict 15:00 CST PIT stamps."""
+    """Live A-share ingestion via AkShare (`stock_zh_a_daily` Sina / `stock_zh_a_hist` EastMoney) with 15:00 CST PIT stamps."""
+    import os
+    import time
     import akshare as ak  # Optional dependency
 
-    code = symbol.split(".")[0]
-    df = ak.stock_zh_a_hist(
-        symbol=code,
-        period="daily",
-        start_date=start_date,
-        end_date=end_date,
-        adjust="qfq",
-    )
+    code, exch = symbol.split(".")
+    sina_sym = f"{exch.lower()}{code}"
+
+    saved = {k: os.environ.pop(k) for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy") if k in os.environ}
+    old_no_proxy = os.environ.get("NO_PROXY")
+    os.environ["NO_PROXY"] = "*"
+    df = None
+    try:
+        # Primary: Sina Finance daily QFQ endpoint (stable, no aggressive burst disconnect)
+        try:
+            df_sina = ak.stock_zh_a_daily(
+                symbol=sina_sym,
+                start_date=start_date,
+                end_date=end_date,
+                adjust="qfq",
+            )
+            if df_sina is not None and not df_sina.empty:
+                df = pd.DataFrame(
+                    {
+                        "日期": pd.to_datetime(df_sina["date"]).dt.strftime("%Y-%m-%d"),
+                        "开盘": df_sina["open"].astype(float),
+                        "最高": df_sina["high"].astype(float),
+                        "最低": df_sina["low"].astype(float),
+                        "收盘": df_sina["close"].astype(float),
+                        "成交量": df_sina["volume"].astype(float),
+                        "换手率": (
+                            df_sina["turnover"].astype(float) * 100.0
+                            if "turnover" in df_sina.columns
+                            else 1.5
+                        ),
+                    }
+                )
+        except Exception:
+            df = None
+
+        # Fallback: EastMoney daily QFQ endpoint
+        if df is None or df.empty:
+            time.sleep(0.3)
+            df = ak.stock_zh_a_hist(
+                symbol=code,
+                period="daily",
+                start_date=start_date,
+                end_date=end_date,
+                adjust="qfq",
+            )
+    finally:
+        if old_no_proxy is None:
+            os.environ.pop("NO_PROXY", None)
+        else:
+            os.environ["NO_PROXY"] = old_no_proxy
+        os.environ.update(saved)
     if df is None or df.empty:
         return []
 
