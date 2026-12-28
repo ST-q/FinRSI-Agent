@@ -1,0 +1,118 @@
+"""Unit and integration test suite for FinRSI-Agent PIT anti-lookahead, process scoring, and RSI rollback."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+import numpy as np
+import pytest
+
+from finrsi.ablation import run_ablation_suite
+from finrsi.evaluator import _safe_corr, verify_prediction_process
+from finrsi.expert_agent import StockExpertAgent
+from finrsi.pit_data import LookaheadViolationError, build_canonical_openworld_dataset
+from finrsi.rsi_harness import ControlledRSIHarness, FrozenHarnessError
+from finrsi.schemas import EvidenceCitation, RSIPatch
+
+
+def test_pit_blocks_future_records_and_post_market_recaps() -> None:
+    store = build_canonical_openworld_dataset(seed=42)
+    task = store.tasks_by_split("evolution", evolution_round=1)[0]
+
+    # 1. All returned bars, filings, and events must have published_at <= decision_timestamp
+    bars = store.get_bars(task.symbol, as_of=task.decision_timestamp)
+    filings = store.get_filings(task.symbol, as_of=task.decision_timestamp)
+    events = store.get_events(task.symbol, as_of=task.decision_timestamp)
+
+    assert bars and all(b.published_at <= task.decision_timestamp for b in bars)
+    assert all(b.forward_5d_excess_return is None for b in bars)
+    assert all(f.published_at <= task.decision_timestamp for f in filings)
+    assert all(
+        e.published_at <= task.decision_timestamp and not e.is_post_market_recap
+        for e in events
+    )
+
+    # 2. Accessing realized forward return BEFORE horizon realization must raise LookaheadViolationError
+    with pytest.raises(LookaheadViolationError):
+        store.get_realized_return_for_attribution(
+            task.task_id,
+            evolution_clock=task.decision_timestamp + timedelta(days=1),
+        )
+
+    # 3. Fetching a future bar via fetch_record_strict must raise LookaheadViolationError
+    future_task = store.tasks_by_split("held_out")[-1]
+    future_bar_id = f"bar_{future_task.symbol}_{future_task.trade_date}"
+    with pytest.raises(LookaheadViolationError):
+        store.fetch_record_strict(future_bar_id, as_of=task.decision_timestamp)
+
+
+def test_process_verifier_catches_tampered_citation_and_future_leakage() -> None:
+    store = build_canonical_openworld_dataset(seed=42)
+    harness = ControlledRSIHarness()
+    agent = StockExpertAgent(harness=harness)
+    task = store.tasks_by_split("validation")[0]
+
+    pred = agent.predict(task, store)
+    clean_check = verify_prediction_process(pred, task, store)
+    assert clean_check["leakage_count"] == 0
+    assert clean_check["citation_accuracy"] == 1.0
+    assert clean_check["process_score"] >= 0.85
+
+    # Tamper citation timestamp into the future -> process_score drops immediately to 0.0
+    leaked_cit = EvidenceCitation(
+        source_type="market_bar",
+        record_id=pred.citations[0].record_id,
+        published_at=task.decision_timestamp + timedelta(hours=3),
+        metric_name="close",
+        cited_value=pred.citations[0].cited_value,
+    )
+    leaked_pred = pred.model_copy(update={"citations": [leaked_cit]})
+    leaked_check = verify_prediction_process(leaked_pred, task, store)
+    assert leaked_check["leakage_count"] == 1
+    assert leaked_check["process_score"] == 0.0
+
+
+def test_safe_corr_handles_constant_and_large_arrays() -> None:
+    # Guards against constant-array NaN and large integer overflow issues
+    const_x = np.ones(16, dtype=np.int64) * (2**31 - 1)
+    y = np.arange(16, dtype=np.float64)
+    assert _safe_corr(const_x, y, method="spearman") == 0.0
+    assert _safe_corr(const_x, y, method="pearson") == 0.0
+
+
+def test_frozen_harness_rejects_mutations() -> None:
+    harness = ControlledRSIHarness()
+    harness.freeze()
+    with pytest.raises(FrozenHarnessError):
+        harness.apply_patch(RSIPatch(patch_id="illegal", round_id=99, rationale="illegal mutation"))
+
+
+def test_three_round_ablation_and_validation_rollback() -> None:
+    suite = run_ablation_suite(seed=42)
+    by_name = {r["variant"]: r for r in suite["payload"]["results"]}
+
+    static_m = by_name["Static-Baseline"]["held_out_metrics"]
+    refl_m = by_name["Single-Turn-Reflection"]["held_out_metrics"]
+    mem_m = by_name["RSI-Memory-Only"]["held_out_metrics"]
+    ungated_m = by_name["RSI-Ungated-NoRollback"]["held_out_metrics"]
+    gated = by_name["FinRSI-Full-Gated"]
+    gated_m = gated["held_out_metrics"]
+
+    # Zero PIT leakage across every variant
+    for r in suite["payload"]["results"]:
+        assert r["held_out_metrics"]["leakage_violations"] == 0
+        assert r["pit_audit"]["verified_leakage_count"] == 0
+
+    # Validation Gate must have rolled back the Round-3 exploratory overfit patch!
+    decisions = {e["patch_id"]: e["decision"] for e in gated["ledger"]}
+    assert decisions.get("patch_r3_exploratory_overfit") == "rolled_back"
+    assert any(d == "accepted" for d in decisions.values())
+
+    # Full validation-gated RSI must outperform static baseline, single-turn reflection, memory-only, and ungated RSI
+    assert mem_m["rank_ic_mean"] > static_m["rank_ic_mean"] + 0.05
+    assert gated_m["rank_ic_mean"] > static_m["rank_ic_mean"] + 0.15
+    assert gated_m["rank_ic_mean"] > refl_m["rank_ic_mean"] + 0.15
+    assert gated_m["rank_ic_mean"] > mem_m["rank_ic_mean"]
+    assert gated_m["rank_ic_mean"] > ungated_m["rank_ic_mean"] + 0.03
+    assert gated_m["sharpe_ratio"] > static_m["sharpe_ratio"]
+    assert gated_m["sharpe_ratio"] > ungated_m["sharpe_ratio"]
