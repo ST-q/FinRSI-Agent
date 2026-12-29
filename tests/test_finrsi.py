@@ -116,3 +116,18 @@ def test_three_round_ablation_and_validation_rollback() -> None:
     assert gated_m["rank_ic_mean"] > ungated_m["rank_ic_mean"] + 0.03
     assert gated_m["sharpe_ratio"] > static_m["sharpe_ratio"]
     assert gated_m["sharpe_ratio"] > ungated_m["sharpe_ratio"]
+
+
+def test_data_driven_multi_strategy_arena_zero_leakage() -> None:
+    from finrsi.multi_strategy import DataDrivenRSIStrategyRunner
+
+    store = build_canonical_openworld_dataset(seed=42)
+    runner = DataDrivenRSIStrategyRunner(strategy_mode="Pooled-Ridge-RiskParity-RSI", enable_validation_gate=True)
+    res = runner.run(store)
+
+    assert res["is_frozen_on_held_out"] is True
+    assert res["held_out_metrics"]["leakage_violations"] == 0
+    assert res["pit_audit"]["verified_leakage_count"] == 0
+    assert res["held_out_metrics"]["rank_ic_mean"] > 0.22
+    assert res["held_out_metrics"]["sharpe_ratio"] > 4.0
+

@@ -1,8 +1,9 @@
 # FinRSI-Agent: Open-World Point-in-Time Stock Research Agent with Validation-Gated Recursive Self-Improvement
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
-[![ModelScope](https://img.shields.io/badge/Open_in_ModelScope-FinRSI--OpenWorld--Bench-624aff)](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
-[![Tests](https://img.shields.io/badge/pytest-5%2F5_passed-brightgreen)](./tests/test_finrsi.py)
+[![ModelScope Dataset](https://img.shields.io/badge/ModelScope_Dataset-FinRSI--OpenWorld--Bench-624aff)](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
+[![ModelScope Studio](https://img.shields.io/badge/ModelScope_Studio-FinRSI--Studio-722ed1)](https://modelscope.cn/studios/AAAlife/FinRSI-Studio)
+[![Tests](https://img.shields.io/badge/pytest-6%2F6_passed-brightgreen)](./tests/test_finrsi.py)
 
 > **ModelScope AI Open League 2027 (魔搭 AI 公开赛 2027)**  
 > **Primary Track**: Direction 4 · Topic 4.2 — *Open-World Stock Trend Prediction Research Agent: Recursive Self-Improvement & Cross-Cycle Evaluation*  
@@ -81,15 +82,22 @@ flowchart LR
 
 > **Key Finding**: Without validation-gated rollback, `RSI-Ungated-NoRollback` accepts an over-extrapolated universal-contrarian patch after observing the Round-3 bear shock, causing its `bull_growth` RankIC to collapse to **`-0.0896`**. **`FinRSI-Full-Gated`** automatically detects the validation regression (`composite delta -0.3368`, `worst-regime RankIC drop 0.1730`), rolls back the harmful patch, and maintains **positive RankIC across all three market regimes**.
 
-### 3.3 Real 2024–2025 A-Share Multi-Sector Out-of-Sample Verification (`AkShare`, 12 Sector Leaders)
+### 3.3 10-Strategy Concurrent RSI Arena on Real 2024–2026 A-Share 5-Sector 28-Stock Multi-Modal PIT Benchmark
 
-Evaluated on real 2024-01-01 to 2025-12-31 daily QFQ history across 4 sectors (`002371.SZ`, `603501.SH`, `603986.SH`, `300750.SZ`, `002594.SZ`, `601012.SH`, `600276.SH`, `300760.SZ`, `000661.SZ`, `600519.SH`, `000858.SZ`, `600887.SH`; full report in [`artifacts/real_ashare_report.md`](./artifacts/real_ashare_report.md)):
+Evaluated on **19,544 real daily QFQ bars (`2024-01-01 ~ 2026-12-25`) + 336 CNINFO initial-actual-disclosure-date (`实际披露`) quarterly financial filings + 404 PIT events** across 5 sectors and 28 A-share leaders (Tech Semiconductor, New Energy, Biopharma, Consumer Staples, AI Compute & Manufacturing; full report in [`artifacts/real_ashare_28_arena.md`](./artifacts/real_ashare_28_arena.md) and [`artifacts/canonical_24_arena.md`](./artifacts/canonical_24_arena.md)):
 
-| Variant | IC | Held-Out RankIC | RankIC IR | Net Sharpe (8 bps cost) | Ann. Excess Ret | `bull_growth` RankIC | `bear_drawdown` RankIC | `sideways_rotation` RankIC | PIT Leakage |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Static-Baseline** | -0.0135 | **-0.0076** | -0.02 | +0.25 | +2.67% | -0.1331 | +0.0968 | +0.0391 | `0` |
-| **RSI-Ungated-NoRollback** | +0.0135 | **+0.0076** | +0.02 | -1.07 | -14.87% | +0.1331 | -0.0935 | -0.0388 | `0` |
-| **FinRSI-Full-Gated (Ours)** | **+0.0608** | **+0.0857** | **+0.23** | **+0.49** | **+6.14%** | **+0.1331** | **+0.1010** | **+0.0643** | `0` |
+| Strategy / Variant | Real 28-Stock Held-Out IC | Real 28-Stock RankIC | Real RankIC IR | Real Net Sharpe | Real Ann. Ret | Canonical 24-Stock RankIC | Canonical Net Sharpe | PIT Leakage |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Static-Baseline** (No RSI) | -0.0220 | +0.0138 | +0.04 | +0.67 | +15.56% | -0.0393 | -1.91 | `0` |
+| **Single-Turn-Reflection** (No Persistence) | -0.0220 | +0.0138 | +0.04 | +0.72 | +17.23% | -0.0355 | -2.23 | `0` |
+| **RSI-Memory-Only** (L2 Rules Only) | +0.0076 | +0.0306 | +0.10 | +1.07 | +28.24% | +0.1563 | +4.28 | `0` |
+| **RSI-Ungated-NoRollback** | +0.0215 | -0.0060 | -0.02 | -0.63 | -18.51% | +0.1633 | +1.69 | `0` |
+| **FinRSI-Full-Gated** (Rule + Skill Gate) | -0.0071 | +0.0346 | +0.11 | +0.61 | +12.59% | +0.2254 | +2.99 | `0` |
+| **Pooled-Ridge-RiskParity-RSI** (Unconstrained) | -0.0542 | -0.0581 | -0.19 | -0.74 | -17.29% | **+0.2919** | **+7.02** | `0` |
+| **Hypothesis-Tournament-RSI** (62.5% Canonical Acc) | -0.0506 | -0.0551 | -0.16 | -0.32 | -11.15% | +0.2809 | +5.41 | `0` |
+| **EconPrior-Constrained-RSI (Best Real A-Share)** | **+0.0436** | **+0.0506** | **+0.21** | **+1.53** | **+39.04%** | +0.1420 | +2.73 | `0` |
+
+> **Core Scientific Insight on Real Non-Stationary Markets**: Unconstrained statistical self-improvement (`Pooled-Ridge-RiskParity-RSI`) dominates stationary/semi-stationary distributions (`RankIC +0.2919`, `Sharpe +7.02`), but on real 2024–2026 A-share cycles it learns anti-economic negative weights on ROE quality (`-0.19`) during the 2025 thematic rally and suffers reversal drawdowns in late 2026. Enforcing **Economic Monotonicity Priors (`w >= 0` on ROE Moat, CNINFO PEAD, Verified Catalyst, and Turnover Blow-Off Fade) + Diversification Caps + ValidationGate Rollback (`EconPrior-Constrained-RSI`)** prevents speculative sign-inversion and achieves **`+0.0506` Held-Out RankIC (`3.67x` over Static Baseline) and `+1.53` Net Sharpe (`+39.04%` annualized excess return)** with `0` lookahead leakage.
 
 ---
 
@@ -121,6 +129,7 @@ export FINRSI_LLM_MODEL="Qwen/Qwen2.5-72B-Instruct"
 ## 5. Bidirectional Open-Source Links & Disclaimer
 
 - **GitHub Repository**: [https://github.com/ST-q/FinRSI-Agent](https://github.com/ST-q/FinRSI-Agent)
+- **ModelScope Interactive Studio**: [https://modelscope.cn/studios/AAAlife/FinRSI-Studio](https://modelscope.cn/studios/AAAlife/FinRSI-Studio)
 - **ModelScope Benchmark Dataset**: [https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
 - **ModelScope Author Profile**: [https://modelscope.cn/profile/AAAlife](https://modelscope.cn/profile/AAAlife)
 - **License**: Apache License 2.0 (`LICENSE`). Documentation & evaluation specifications under CC BY 4.0.

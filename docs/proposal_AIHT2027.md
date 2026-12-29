@@ -3,7 +3,8 @@
 - **参赛选手**：张明旺（浙江大学硕士研究生）
 - **魔搭个人主页**：`https://modelscope.cn/profile/AAAlife`
 - **GitHub 主页**：`https://github.com/ST-q`
-- **参赛开源仓库（已上线可复现基线与 3 轮 RSI 消融实验）**：`https://github.com/ST-q/FinRSI-Agent`
+- **参赛开源仓库（已上线可复现基线、28 股真实多模态 PIT 与 10 策略 RSI Arena）**：`https://github.com/ST-q/FinRSI-Agent`
+- **魔搭创空间交互演示台（Streamlit）**：`https://modelscope.cn/studios/AAAlife/FinRSI-Studio`
 - **魔搭 Hub 同步评测基准**：`https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench`
 
 ---

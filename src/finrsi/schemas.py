@@ -9,7 +9,13 @@ from pydantic import BaseModel, Field
 
 
 RegimeType = Literal["bull_growth", "bear_drawdown", "sideways_rotation"]
-SectorType = Literal["tech_semiconductor", "new_energy", "biopharma", "consumer_staples"]
+SectorType = Literal[
+    "tech_semiconductor",
+    "new_energy",
+    "biopharma",
+    "consumer_staples",
+    "ai_compute_manufacturing",
+]
 
 
 class MarketBar(BaseModel):
