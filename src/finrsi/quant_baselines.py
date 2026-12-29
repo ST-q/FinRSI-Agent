@@ -497,13 +497,18 @@ METHOD_FAMILY_MAP: dict[str, str] = {
     "Qlib-DoubleEnsemble": "2. Qlib ML Zoo",
     "AlphaForge-GP-Symbolic": "3. Symbolic & RD-Agent",
     "RDAgent-CoSTEER-Loop": "3. Symbolic & RD-Agent",
+    "AQuA-Sealed-DSL-Frozen (arXiv:2608.12841)": "3. Symbolic & RD-Agent",
     "CS-SparseIC-RSI": "4. FinRSI Statistical",
     "Recency-Adaptive-RSI": "4. FinRSI Statistical",
     "Pooled-Ridge-RiskParity-RSI": "4. FinRSI Statistical",
     "Hypothesis-Tournament-RSI": "4. FinRSI Statistical",
-    "EconPrior-Constrained-RSI": "5. FinRSI Econ-Grounded (Ours)",
-    "FinRSI-Monotonic-GBDT": "5. FinRSI Econ-Grounded (Ours)",
-    "FinRSI-x-RDAgent-Hybrid": "5. FinRSI Econ-Grounded (Ours)",
+    "EconPrior-Constrained-RSI": "5. FinRSI Econ-Grounded (Frozen)",
+    "FinRSI-Monotonic-GBDT": "5. FinRSI Econ-Grounded (Frozen)",
+    "FinRSI-x-RDAgent-Hybrid": "5. FinRSI Econ-Grounded (Frozen)",
+    "FinEvo-BehaviorAdaptive-Online": "6. FinEvo Continual Market-Adaptive (Ours)",
+    "FinEvo-LiveQwen4-35B-Online": "6. FinEvo Continual Market-Adaptive (Ours)",
+    "FinEvo-LiveQwen3.8-Flash-Online": "6. FinEvo Continual Market-Adaptive (Ours)",
+    "FinEvo-LiveDeepSeekV4.1-Online": "6. FinEvo Continual Market-Adaptive (Ours)",
 }
 
 

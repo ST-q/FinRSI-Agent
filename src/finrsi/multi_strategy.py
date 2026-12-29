@@ -543,9 +543,13 @@ def run_multi_strategy_arena(
     benchmark_label: str,
     baseline_results: list[dict[str, Any]] | None = None,
     include_quant_ml_zoo: bool = True,
+    live_llm_configs: list[tuple[str, str]] | None = None,
+    api_key: str | None = None,
     output_json: Path | None = None,
     output_md: Path | None = None,
 ) -> dict[str, Any]:
+    from finrsi.llm_client import OpenAICompatibleLLMClient
+    from finrsi.online_evolution import AQuASealedDSLFrozenRunner, FinEvoMarketAdaptiveAgent
     from finrsi.quant_baselines import METHOD_FAMILY_MAP, QuantMLAndAgentBaselineRunner
 
     results: list[dict[str, Any]] = []
@@ -565,6 +569,11 @@ def run_multi_strategy_arena(
             store.audit_log.entries.clear()
             q_runner = QuantMLAndAgentBaselineRunner(method_name=ml_method)
             results.append(q_runner.run(store))
+
+        # Explicit reproduction of AQuA (arXiv:2608.12841v3): Offline sealed-sandbox DSL search, frozen on test
+        store.audit_log.entries.clear()
+        aqua_runner = AQuASealedDSLFrozenRunner()
+        results.append(aqua_runner.run(store))
 
     for mode in (
         "CS-SparseIC-RSI",
@@ -587,6 +596,27 @@ def run_multi_strategy_arena(
             store.audit_log.entries.clear()
             h_runner = QuantMLAndAgentBaselineRunner(method_name=hybrid_method)
             results.append(h_runner.run(store))
+
+        # Continual Online Market-Behavior-Adaptive Self-Evolving Financial AI (Causal Prequential Protocol, 0% leakage)
+        store.audit_log.entries.clear()
+        finevo_det = FinEvoMarketAdaptiveAgent(
+            variant_name="FinEvo-BehaviorAdaptive-Online",
+            use_live_llm=False,
+        )
+        results.append(finevo_det.run(store))
+
+        if live_llm_configs:
+            for v_name, model_id in live_llm_configs:
+                client = OpenAICompatibleLLMClient(api_key=api_key, model=model_id)
+                if client.is_configured:
+                    store.audit_log.entries.clear()
+                    finevo_llm = FinEvoMarketAdaptiveAgent(
+                        variant_name=v_name,
+                        llm_client=client,
+                        use_live_llm=True,
+                        llm_call_interval_held_out=5,
+                    )
+                    results.append(finevo_llm.run(store))
 
     lines = [
         f"# FinRSI-Agent Comprehensive Quant ML, RD-Agent/Qlib & RSI Arena ({benchmark_label})",

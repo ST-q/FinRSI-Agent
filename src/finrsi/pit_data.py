@@ -209,6 +209,14 @@ class PITSnapshotStore:
         )
         return rec
 
+    def is_horizon_realized(
+        self,
+        task_id: str,
+        evolution_clock: datetime,
+    ) -> bool:
+        """Returns True iff the task's forward horizon has closed on or before evolution_clock."""
+        return self._horizon_realized_at[task_id] <= evolution_clock
+
     def get_realized_return_for_attribution(
         self,
         task_id: str,

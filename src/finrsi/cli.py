@@ -33,13 +33,13 @@ def main() -> None:
     p_arena.add_argument("--seed", type=int, default=42)
     p_arena.add_argument("--output-dir", type=str, default="artifacts")
 
-    p_qwen = sub.add_parser("run-qwen-eval", help="Benchmark multiple live Qwen models via ModelScope API-Inference")
+    p_qwen = sub.add_parser("run-qwen-eval", help="Run FinEvo online market-adaptive self-evolution with live ModelScope LLMs")
     p_qwen.add_argument(
         "--models",
         type=str,
-        default="Qwen/Qwen3.8-Flash-Next,Qwen/Qwen3.5-27B,Qwen/Qwen4-35B-A3B",
+        default="Qwen/Qwen4-35B-A3B,Qwen/Qwen3.8-Flash-Next,deepseek-ai/DeepSeek-V4.1-Flash-1017",
     )
-    p_qwen.add_argument("--max-tasks", type=int, default=48)
+    p_qwen.add_argument("--mode", choices=["canonical", "akshare"], default="akshare")
     p_qwen.add_argument("--output-dir", type=str, default="artifacts")
 
     p_audit = sub.add_parser("audit-pit", help="Verify strict Point-in-Time zero-leakage guarantees")
@@ -80,28 +80,30 @@ def main() -> None:
         )
         print(arena["markdown"])
     elif args.command == "run-qwen-eval":
-        from finrsi.evaluator import evaluate_predictions
-        from finrsi.expert_agent import StockExpertAgent
         from finrsi.llm_client import OpenAICompatibleLLMClient
-        from finrsi.rsi_harness import ControlledRSIHarness
+        from finrsi.online_evolution import FinEvoMarketAdaptiveAgent
 
-        store = build_canonical_openworld_dataset(seed=42)
-        ho_tasks = store.tasks_by_split("held_out")[: args.max_tasks]
+        store = build_real_ashare_pit_store() if args.mode == "akshare" else build_canonical_openworld_dataset(seed=42)
         rows = []
         for m_id in [m.strip() for m in args.models.split(",") if m.strip()]:
             client = OpenAICompatibleLLMClient(model=m_id)
             if not client.is_configured:
                 raise RuntimeError("Set MODELSCOPE_API_KEY (after binding Aliyun on ModelScope) before running run-qwen-eval.")
-            harness = ControlledRSIHarness()
-            harness.freeze()
-            agent = StockExpertAgent(harness=harness, llm_client=client, use_live_llm=True)
-            preds = [agent.predict(t, store) for t in ho_tasks]
-            metrics = evaluate_predictions(preds, ho_tasks, store)
-            rows.append({"variant": f"Live-{m_id}", "final_version": "v_live", "is_frozen_on_held_out": True, "held_out_metrics": metrics})
+            store.audit_log.entries.clear()
+            short_tag = m_id.split("/")[-1][:18]
+            res = FinEvoMarketAdaptiveAgent(
+                variant_name=f"FinEvo-Live-{short_tag}",
+                llm_client=client,
+                use_live_llm=True,
+                llm_call_interval_held_out=5,
+            ).run(store)
+            rows.append(res)
         out_p = Path(args.output_dir)
         out_p.mkdir(parents=True, exist_ok=True)
-        (out_p / "qwen_multi_model_rsi.json").write_text(json.dumps({"results": rows}, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(json.dumps(rows, indent=2, ensure_ascii=False))
+        (out_p / "live_qwen_online_evolution.json").write_text(
+            json.dumps({"results": rows}, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        print(json.dumps([{"variant": r["variant"], "held_out_metrics": r["held_out_metrics"]} for r in rows], indent=2, ensure_ascii=False))
     elif args.command == "audit-pit":
         store = build_canonical_openworld_dataset(seed=args.seed)
         sample_tasks = store.tasks_by_split("held_out")[:10]

@@ -163,3 +163,43 @@ def test_qlib_rdagent_and_finrsi_hybrid_baselines_zero_leakage() -> None:
         assert hm["nw_t_stat_rank_ic"] > 2.5
         assert hm["quantile_monotonicity"] >= 0.80
 
+
+def test_safe_symbolic_ast_compiler_blocks_unsafe_code_and_compiles_valid_exprs() -> None:
+    from finrsi.online_evolution import SafeSymbolicASTCompiler
+
+    fn = SafeSymbolicASTCompiler.compile_expr("add(mul(0.6, roe_moat), mul(rev_5d, sigmoid(turn_fade)))")
+    dummy_x = np.random.default_rng(7).normal(size=(12, 16))
+    out = fn(dummy_x)
+    assert out.shape == (12,)
+    assert np.all(np.isfinite(out))
+    assert np.std(out) > 0.5
+
+    for malicious in (
+        "__import__('os').system('echo pwn')",
+        "roe_moat.__class__",
+        "unknown_future_var + 1.0",
+        "eval('roe_moat')",
+    ):
+        with pytest.raises(ValueError):
+            SafeSymbolicASTCompiler.compile_expr(malicious)
+
+
+def test_finevo_continual_online_market_adaptive_vs_aqua_frozen_zero_leakage() -> None:
+    from finrsi.online_evolution import AQuASealedDSLFrozenRunner, FinEvoMarketAdaptiveAgent
+
+    store = build_canonical_openworld_dataset(seed=42)
+    aqua_res = AQuASealedDSLFrozenRunner().run(store)
+    assert aqua_res["is_frozen_on_held_out"] is True
+    assert aqua_res["held_out_metrics"]["leakage_violations"] == 0
+    assert aqua_res["pit_audit"]["verified_leakage_count"] == 0
+
+    store.audit_log.entries.clear()
+    finevo_res = FinEvoMarketAdaptiveAgent(variant_name="FinEvo-BehaviorAdaptive-Online", use_live_llm=False).run(store)
+    assert finevo_res["is_frozen_on_held_out"] is False
+    assert finevo_res["held_out_metrics"]["leakage_violations"] == 0
+    assert finevo_res["pit_audit"]["verified_leakage_count"] == 0
+    assert finevo_res["pit_audit"]["blocked_attempts"] == 0
+    assert finevo_res["held_out_metrics"]["process_verification_score"] == 1.0
+    assert len(finevo_res["online_evolution_trace"]) >= 10
+    assert finevo_res["held_out_metrics"]["rank_ic_mean"] > 0.15
+
