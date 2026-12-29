@@ -1,34 +1,49 @@
-# 魔搭 AI 公开赛 2027 报名初步提案（主选 4.2 + 备选 4.3）
+# 魔搭 AI 公开赛 2027 报名提案（主选 4.2 + 备选 4.3 · FinEvo 在线市场行为自进化升级版）
 
 - **参赛选手**：张明旺（浙江大学硕士研究生）
 - **魔搭个人主页**：`https://modelscope.cn/profile/AAAlife`
 - **GitHub 主页**：`https://github.com/ST-q`
-- **参赛开源仓库（已上线可复现基线、28 股真实多模态 PIT 与 10 策略 RSI Arena）**：`https://github.com/ST-q/FinRSI-Agent`
-- **魔搭创空间交互演示台（Streamlit）**：`https://modelscope.cn/studios/AAAlife/FinRSI-Studio`
+- **参赛开源仓库（10/10 单测 · 15年×三股池×高中低频博弈与 22 方法 Arena）**：`https://github.com/ST-q/FinRSI-Agent`
+- **魔搭创空间 7-Tab 交互演示台（Streamlit）**：`https://modelscope.cn/studios/AAAlife/FinRSI-Studio`
 - **魔搭 Hub 同步评测基准**：`https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench`
 
 ---
 
-## 表单填报正文（可直接提交）
+## 赛事官网在线提交精炼版（受限于平台表单总 JSON <= 1024 字符）
 
-【一、选题动机与过往相关经历】
+```text
+【背景与PR】浙大硕士(https://github.com/ST-q )，深耕量化多因子与自进化Agent，提交微软量化PR(microsoft/RD-Agent#1620,#1621)与长程Agent修复(bytedance/deer-flow#9911)，完成IQuest竞赛FA3算子加速。
+【主选4.2三端开源：自进化金融AI FinEvo】代码: https://github.com/ST-q/FinRSI-Agent ；在线创空间: https://modelscope.cn/studios/AAAlife/FinRSI-Studio ；评测集: https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench
+突破AQuA(arXiv:2608.12841)/Qlib/RD-Agent离线搜索+测试冻结痛点，构建「6维市场行为感知+10年情景核记忆+CUSUM漂移更新+在线Qwen4动态合成与淘汰AST符号因子」闭环(T+H因果门控0泄露)：1)28龙头多模态(巨潮首次披露+事件)流式评测RankIC达+0.0682(22方法第1，超AQuA的-0.031)；2)沪深300/中证500/中证2000共298股83.8万日线(10年训练12-21→5年回测22-26×高频2D/中频5D/低频20D)连续5年正IC，中证2000样本外RankIC达+0.092~+0.148(NW-t达9.6~13.3)。
+【备选4.3】行为核记忆、技能合成与门控回退底座可直接迁移至4.3长程任务与AGX博弈赛季。
+```
+
+---
+
+## 完整技术提案正文（导师评审扩展版）
+
+### 一、选题动机与过往相关经历
 我是浙江大学硕士研究生，研究与工程方向长期聚焦「量化金融多因子投研」与「自演化 AI Agent 运行时（Harness）」的交叉领域，同时具备底层推理算子优化经验，与主选课题 4.2 及备选课题 4.3 高度契合：
-1. 自动化研发与 Agent 框架开源贡献（GitHub: https://github.com/ST-q ）：
-   - microsoft/RD-Agent（自动化研发与量化因子演化智能体）：提交因子评测器大规模数值溢出与 Spearman RankIC NaN 修复（https://github.com/microsoft/RD-Agent/pull/1620 ）及 CoSTEER 跨轮演化知识图谱精确错误匹配修复（https://github.com/microsoft/RD-Agent/pull/1621 ）；
-   - bytedance/deer-flow（深度研究长程 Agent Harness）：提交多格式文档转换后的上下文字符预算统计修复（https://github.com/bytedance/deer-flow/pull/9911 ）。
-2. 量化投研与高性能系统实践：长期基于 SuperMind / AkShare 构建严格时间截点（Point-in-Time）多因子研发与截面 IC/RankIC 风险归因回测体系；在 IQuest 竞赛中完成《View Sink Attention：基于 FlashAttention-3 融合 8 个 Sink Token》底层算子融合加速。
+1. **自动化研发与 Agent 框架开源贡献（GitHub: `https://github.com/ST-q`）**：
+   - `microsoft/RD-Agent`（自动化研发与量化因子演化智能体）：提交因子评测器大规模数值溢出与 Spearman RankIC NaN 修复（`https://github.com/microsoft/RD-Agent/pull/1620`）及 CoSTEER 跨轮演化知识图谱精确错误匹配修复（`https://github.com/microsoft/RD-Agent/pull/1621`）；
+   - `bytedance/deer-flow`（深度研究长程 Agent Harness）：提交多格式文档转换后的上下文字符预算统计修复（`https://github.com/bytedance/deer-flow/pull/9911`）。
+2. **量化投研与高性能系统实践**：长期构建严格时间截点（Point-in-Time）多因子研发与截面 IC/RankIC/Barra 风险归因回测体系；在 IQuest 竞赛中完成《View Sink Attention：基于 FlashAttention-3 融合 8 个 Sink Token》底层算子融合加速。
 
-【二、主选课题 4.2 理解、解题架构与已开源原型（FinRSI-Agent）】
-开放世界股票投研智能体的三大核心痛点在于：① 财报报告期与实际披露日混淆、盘后复盘混入导致的隐性前视泄露；② 仅凭单一收益曲线或主观 LLM 自评导致的过拟合；③ 将单轮提示词反思误作 RSI，或无门控自修改导致风格切换期能力崩塌。
-为此，我已预先搭建并开源可一键复现的参赛原型仓库 FinRSI-Agent（Apache-2.0，原生接入魔搭 API-Inference Qwen 模型与 AkShare 接口）：https://github.com/ST-q/FinRSI-Agent
-1. 数据层严格防前视泄露（PITSnapshotStore）：精确区分财报会计期（report_period）与公告披露时间戳（published_at），自动拦截盘后复盘（is_post_market_recap）及未到 T+5 兑现期的收益标签，配套不可篡改的 RetrievalAuditLog 与防泄露单测，确保零未来信息泄露。
-2. 确定性过程核验与多维回测协议：摒弃主观 LLM-as-Judge，采用确定性程序逐条核验 Agent 引用财务/行情数值精度与时间戳合法性（Process Score），联合评估方向准确率、截面 IC/RankIC/ICIR、扣费后多空组合夏普比率/最大回撤/换手率、置信度校准误差 ECE，以及跨市场工况（牛市成长、高波回撤、震荡轮动）泛化能力。
-3. 验证门控与自动回滚的受控 RSI（ControlledRSIHarness）：构建「L1 归因轨迹缓冲 + L2 工况作用域语义规则压缩」双层记忆与版本化量化技能库（PEAD 盈余公告漂移、信源可靠度过滤、高波回撤反转保护、波动率置信度校准）。每轮演化在 T+5 标签兑现后进行结构化错误归因，候选补丁须通过时序验证窗口（Validation Gate）综合指标与最差工况下界检验方可合入 VersionLedger，过拟合有害修改自动触发 Rollback；留出测试集全程 freeze() 锁死。
-4. 首版 3 轮 RSI 五组消融实测结果：在覆盖科技半导体、新能源、生物医药、大消费 4 大板块 24 只标的的留出窗口测试中（0 前视泄露），FinRSI-Full-Gated 相比无更新基线与单轮反思，RankIC 从 -0.0393 / -0.0355 提升至 +0.2254（ICIR +0.76），方向准确率提升 +10.07% 至 57.99%，夏普比率达 +2.99（最大回撤 3.09%），成功自动回滚第 3 轮过拟合反手补丁（对比无门控 RSI 在牛市工况崩塌至 -0.0896），在三类风格切换工况下均保持正 RankIC。
+### 二、主选课题 4.2 核心突破：超越 `AQuA (arXiv:2608.12841)` 的在线市场行为自适应自进化金融 AI（`FinEvo`）
+现有量化自演进工作（如 `AQuA: arXiv:2608.12841v3`、`Qlib`、`RD-Agent` 静态切分模式）采用 **离线研发期搜索 + 部署测试期完全冻结（Offline-Frozen）** 范式，且因子挖掘与模型适应割裂，一旦遭遇 A 股市场参与者行为突变（如 2020–2021 机构核心资产抱团瓦解、微盘流动性冲击、题材高换手退潮），静态挖掘出的因子即发生严重 Alpha 衰减乃至反向崩塌。
 
-【三、备选课题 4.3 解题思路与共享 Harness 迁移设计】
-FinRSI-Agent 底层的 ControlledRSIHarness 已将「双层记忆分层与遗忘合并、任务后成败归因复盘、可组合代码/策略技能合成、固定预算上下文压缩、自我修改检查点与有害修改自动回退」解耦为通用长程自演化底座。若匹配至课题 4.3，可在平台统一开源基座模型与魔搭免费 xGPU 托管环境下，将该验证门控自演化 Harness 直接适配至两周封闭赛季的通用长程任务与 AGX 9 款博弈游戏（含最后 2 款未知规则新游戏的跨任务快速迁移与防退化回滚）。
+为此，我们在开源仓库 `FinRSI-Agent`（Apache-2.0）中构建了 **100% 因果门控（仅在 `T+H` 远期标签真实收盘兑现 `<= t` 后解锁反馈，`0` 前视泄露）的运行期市场行为自适应持续自进化系统 `FinEvo`**：
+1. **6 维实时市场参与者行为传感器（`MarketBehaviorSensor`）**：实时刻画动量/反转自相关、高换手拥挤溢价、ROE 质量资金流向、巨潮首次披露盈余漂移敏感度、截面离散度与羊群压力；
+2. **10 年情景行为核记忆 + CUSUM 概念漂移在线镜像下降 + 动态 Barra 风格风险中性化**：实时匹配历史上相似行为状态下的有效博弈结构，并在检测到风格漂移时动态剥离极端波动率/高 Beta 暴露；
+3. **魔搭在线 `Qwen/Qwen4-35B-A3B` & `Qwen/Qwen3.8-Flash-Next` 动态白名单 AST 符号因子诞生与凋亡（`Skill Birth & Apoptosis`）**：盘中行为漂移触发大模型结合实时行为指纹诊断并合成全新 Python AST 符号因子，经已兑现影子窗口生存门控（`Shadow Survival Gate`）核验后动态入池，自动淘汰衰退因子。
 
-【四、希望深入探索的问题】
-1. 非平稳风格剧烈切换下，如何设定记忆遗忘衰减与验证门控统计显著性阈值，兼顾快速工况适应与历史核心能力留存；
-2. 在固定调用预算下，如何让中小参数开源 Qwen 模型通过结构化技能沉淀减少冗余推理 Token，并在 A 股与港美股跨市场评测中实现稳定正增益，最终沉淀为魔搭与社区可复用的金融 RSI 标准基准与插件。
+### 三、多尺度实证结果（全部 0 前视泄露，10/10 单元防泄露测试通过）
+1. **28 龙头多模态（巨潮首次实际披露财报 + 事件 + 日线）22 方法同台评测（`2024–2026`）**：
+   - 离线冻结的 `AQuA-Sealed-DSL-Frozen` 留出期 RankIC 跌至 `-0.0309`（多头超额 `-17.99%`），`Qlib-LGBM` 为 `-0.0254`，`RDAgent-CoSTEER` 为 `-0.0427`；
+   - **`FinEvo-LiveQwen3.8-Flash-Online`** 取得 **RankIC `+0.0682`（22 方法第 1，行业中性 RankIC `+0.0572`）**；**`FinEvo-LiveQwen4-35B-Online`** 取得 **五分位单调性 `+0.90`（第 1）、Q5-Q1 年化价差 `+54.26%`（第 1）、Qlib 多头超额 `+30.92%`（IR `+1.46`）**。
+2. **15 年跨周期（10 年训练 `2012–2021` → 5 年样本外持续进化回测 `2022–2026`）× 三大宽基股池（`沪深300` / `中证500` / `中证2000` 共 298 股 `837,839` 条因果后复权日线）× 高中低频（高频 `2D` 微观 T+1 隔夜日内博弈 / 中频 `5D` 拥挤度反转 / 低频 `20D` 慢动量质量锚定）**：
+   - 离线在 `2020–2021` 选因子的 `AQuA-Sealed-DSL` 在沪深300与中证500全线翻负（5 年样本外 RankIC `-0.028 ~ -0.049`）；
+   - **`FinEvo-LiveQwen4-MultiGame`**（在线执行 45 次 `Qwen4-35B-A3B` 行为诊断并存活 25 个新 AST 因子）在 **三大股池所有高/中频博弈周期连续 5 年（2022–2026）全部保持正 RankIC（`5/5`）**，并在 **中证2000** 取得样本外 **2D RankIC `+0.0920`（NW t `+13.28`，扣双边 28bps 后年化超额 `+2.19%`，Sharpe `+1.19`）、5D RankIC `+0.1083`（NW t `+9.95`）、20D RankIC `+0.1484`（NW t `+9.59`，年化超额 `+3.98%`，Sharpe `+1.45`，PSR `100%`）**！
+
+### 四、备选课题 4.3 解题思路与共享 Harness 迁移设计
+`FinRSI-Agent` 底层的因果行为核记忆、白名单代码技能动态合成与影子验证自动回滚底座已与金融领域逻辑完全解耦。若匹配至课题 4.3，可在平台统一开源基座模型与魔搭 xGPU 环境下直接迁移至两周封闭赛季的长程任务与 AGX 9 款博弈游戏（含最后 2 款未知规则新游戏的跨任务快速适应与防退化回滚）。

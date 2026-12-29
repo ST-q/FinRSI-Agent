@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![ModelScope Dataset](https://img.shields.io/badge/ModelScope_Dataset-FinRSI--OpenWorld--Bench-624aff)](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
 [![ModelScope Studio](https://img.shields.io/badge/ModelScope_Studio-FinRSI--Studio-eb2f96)](https://modelscope.cn/studios/AAAlife/FinRSI-Studio)
-[![Tests](https://img.shields.io/badge/pytest-9%2F9_passed-brightgreen)](./tests/test_finrsi.py)
+[![Tests](https://img.shields.io/badge/pytest-10%2F10_passed-brightgreen)](./tests/test_finrsi.py)
 
 > **ModelScope AI Open League 2027 (魔搭 AI 公开赛 2027)**  
 > **Primary Track**: Direction 4 · Topic 4.2 — *Open-World Stock Trend Prediction Research Agent: Recursive Self-Improvement & Cross-Cycle Evaluation*  
@@ -104,6 +104,20 @@ Prior quantitative RSI frameworks such as **`AQuA` (`arXiv:2608.12841v3`)** perf
 | **6. FinEvo Continual** | **FinEvo-LiveDeepSeekV4.1-Online** | **Online T+5 Causal** | +0.0574 (+1.16) | +0.0504 | +0.70 | +49.12% | +27.94% (+1.33) | +1.18 | `0` |
 | **6. FinEvo Continual** | **FinEvo-LiveQwen4-35B-Online (`Qwen4-35B-A3B`)** | **Online T+5 Causal** | +0.0570 (+1.20) | +0.0369 | **+0.90** | **+54.26%** | +30.92% (**+1.46**) | +0.85 | `0` |
 | **6. FinEvo Continual** | **FinEvo-LiveQwen3.8-Flash-Online (`Qwen3.8-Flash`)** | **Online T+5 Causal** | **+0.0682 (+1.46)** | **+0.0572** | +0.80 | +34.46% | +19.15% (+0.98) | +0.69 | `0` |
+
+### 3.4 15-Year (`2012–2021` 10Y Train → `2022–2026` 5Y OOS) × 3 Broad A-Share Universes (`沪深300 / 中证500 / 中证2000`) × Multi-Frequency Behavioral Games (`2D / 5D / 20D`)
+
+Evaluated on **298 stratified A-share constituents across `CSI 300 (沪深300)`, `CSI 500 (中证500)`, and `CSI 2000 (中证2000)` × 3,797 trading days = 837,839 real causal Backward-Adjusted (`HFQ`) daily bars** (`0` look-ahead leakage; 60-day post-IPO buffer + suspension filter + `±9.7%` limit-lock execution filter; `Qlib TopkDropout` realistic turnover control; full 9-cell report in [`artifacts/multiscale_3pools_15yr.md`](./artifacts/multiscale_3pools_15yr.md)):
+
+| Universe (`2012–2021` Train → `2022–2026` OOS) | Game Cycle | `AQuA-Sealed-DSL` (`arXiv:2608.12841` Frozen) RankIC (NW t) | `Qlib-LGBM-HistGBDT` (10Y Frozen) RankIC (NW t) | `RDAgent-CoSTEER` (10Y Frozen) RankIC (NW t) | **`FinEvo-LiveQwen4-MultiGame` (Online `T+H` Causal)** RankIC (**NW t**) | `FinEvo` 5-Year All-Positive Years (`2022–2026`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`沪深300` (CSI 300 Institutional Game)** | **高频 `HF_2D`** | -0.0290 (-2.83) | +0.0305 (+4.33) | +0.0217 (+2.56) | **+0.0270 (+3.67)** | **`5 / 5` Years Positive** |
+| **`沪深300` (CSI 300 Institutional Game)** | **中频 `MF_5D`** | -0.0352 (-1.93) | +0.0157 (+1.50) | +0.0166 (+1.18) | **+0.0288 (+2.32)** | **`5 / 5` Years Positive** *(vs Qlib/RDAgent neg in 23-24)* |
+| **`中证500` (CSI 500 Industry Cycle Game)** | **高频 `HF_2D`** | -0.0308 (-3.47) | +0.0428 (+7.94) | +0.0452 (+6.47) | **+0.0361 (+4.54)** | **`5 / 5` Years Positive** |
+| **`中证500` (CSI 500 Industry Cycle Game)** | **中频 `MF_5D`** | -0.0386 (-2.64) | +0.0442 (+5.35) | +0.0540 (+4.77) | **+0.0391 (+3.83)** | **`5 / 5` Years Positive** |
+| **`中证2000` (CSI 2000 Microstructure Game)** | **高频 `HF_2D`** | +0.0616 (+8.54) | +0.0893 (+14.18) | +0.0909 (+13.03) | **+0.0920 (+13.28)** *(LO Excess +2.19%, L/S Sharpe +1.19)* | **`5 / 5` Years `>= +0.078`** |
+| **`中证2000` (CSI 2000 Microstructure Game)** | **中频 `MF_5D`** | +0.0713 (+6.22) | +0.1136 (+11.26) | +0.1068 (+10.11) | **+0.1083 (+9.95)** *(Q-Mono +0.70, Q5-Q1 +30.77%)* | **`5 / 5` Years `>= +0.098`** |
+| **`中证2000` (CSI 2000 Microstructure Game)** | **低频 `LF_20D`** | +0.1061 (+4.39) | +0.1384 (+8.37) | +0.1497 (+8.36) | **+0.1484 (+9.59 #1)** *(LO Excess +3.98%, Sharpe +1.45, PSR 100%)* | **`5 / 5` Years `>= +0.124`** |
 
 ---
 

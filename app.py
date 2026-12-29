@@ -51,7 +51,15 @@ st.caption(
 )
 
 
-@st.cache_data(show_spinner="正在加载 21 方法全景评测与在线市场行为自进化轨迹...")
+@st.cache_data(show_spinner="正在加载 15年跨周期三大股池与 22 方法在线市场行为自进化评测结果...")
+def load_multiscale_payload() -> dict | None:
+    ms_file = ROOT / "artifacts" / "multiscale_3pools_15yr.json"
+    if ms_file.exists():
+        return json.loads(ms_file.read_text(encoding="utf-8"))
+    return None
+
+
+@st.cache_data(show_spinner="正在加载 22 方法全景评测与在线市场行为自进化轨迹...")
 def load_arena_payloads() -> dict[str, dict]:
     artifacts = ROOT / "artifacts"
     payloads: dict[str, dict] = {}
@@ -111,9 +119,12 @@ st.sidebar.markdown(
     "- [ModelScope 个人主页: AAAlife](https://modelscope.cn/profile/AAAlife)"
 )
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+ms_payload = load_multiscale_payload()
+
+tab0, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
     [
-        "🏆 全景对照榜单 (Qlib / RD-Agent / AQuA / FinEvo)",
+        "🏛️ 15年×三股池(沪深300/500/2000)×高中低频博弈",
+        "🏆 22方法多模态对照 (Qlib / RD-Agent / AQuA / FinEvo)",
         "🧠 FinEvo 市场行为感知与 Qwen 在线自进化轨迹",
         "📊 Qlib 五分位分层净值 (Q1~Q5) 与多头超额",
         "🌦️ 跨工况泛化与 Barra 行业中性 Alpha 拆解",
@@ -121,6 +132,143 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
         "🧬 因子权重矩阵与在线合成符号 AST 库",
     ]
 )
+
+with tab0:
+    if ms_payload and ms_payload.get("cells"):
+        st.markdown(
+            f"#### 🏛️ 大规模跨周期实证：**{ms_payload['total_stocks']} 只真实成分股 (`沪深300` + `中证500` + `中证2000`) × "
+            f"{ms_payload['trading_days']:,} 交易日 = {ms_payload['total_daily_hfq_bars']:,} 条因果后复权 (`HFQ`) 日线**  \n"
+            f"**训练期**：`{ms_payload['train_window']}` ➔ **样本外持续进化回测期**：`{ms_payload['oos_window']}`（动态 60日次新过滤 + 停牌过滤 + `±9.7%` 涨跌停不可成交过滤，`0%` 前视泄露）"
+        )
+        cells = ms_payload["cells"]
+        pool_opts = list(dict.fromkeys(c["pool_title"] for c in cells))
+        hor_opts = list(dict.fromkeys(c["horizon_tag"] for c in cells))
+
+        sel_c1, sel_c2 = st.columns(2)
+        with sel_c1:
+            chosen_pool = st.selectbox("选择 A 股宽基股池 (Stock Universe)", pool_opts, index=len(pool_opts) - 1)
+        with sel_c2:
+            chosen_hor = st.selectbox("选择博弈时间周期 (Game Frequency Horizon)", hor_opts, index=0)
+
+        active_cell = next(
+            (c for c in cells if c["pool_title"] == chosen_pool and c["horizon_tag"] == chosen_hor),
+            cells[0],
+        )
+        c_res = active_cell["results"]
+        best_c = max(c_res, key=lambda r: r["oos_metrics"]["rank_ic_mean"])
+        bcm = best_c["oos_metrics"]
+
+        mc1, mc2, mc3, mc4 = st.columns(4)
+        mc1.metric(
+            "5年样本外最优 RankIC",
+            f"{bcm['rank_ic_mean']:+.4f} (NW t={bcm['nw_t_stat_rank_ic']:+.2f})",
+            best_c["variant"],
+        )
+        mc2.metric(
+            "Qlib 多头 Top-20% 扣费超额年化",
+            f"{bcm['long_only_excess_ann_ret']:+.2%}",
+            f"信息比率 IR {bcm['long_only_ir']:+.2f}",
+        )
+        mc3.metric(
+            "扣费后多空 Sharpe / PSR",
+            f"{bcm['sharpe_ratio']:+.2f} (PSR {bcm['probabilistic_sharpe_ratio']:.1%})",
+            f"Q5-Q1 价差 {bcm['q5_q1_spread_ann']:+.2%}",
+        )
+        mc4.metric(
+            "五分位分层单调性 (Q1→Q5)",
+            f"{bcm['quantile_monotonicity']:+.2f}",
+            f"{active_cell['oos_rebalance_cross_sections']} 个非重叠调仓截面 (0泄露)",
+        )
+
+        ms_rows = []
+        for r in c_res:
+            m = r["oos_metrics"]
+            yr = m["yearly_2022_2026"]
+            ms_rows.append(
+                {
+                    "方法 / 模型": r["variant"],
+                    "部署演化模式": r["deploy_mode"],
+                    "5Y RankIC": round(m["rank_ic_mean"], 4),
+                    "RankIC IR": round(m["rank_ic_ir"], 2),
+                    "NW-HAC t值": round(m["nw_t_stat_rank_ic"], 2),
+                    "五分位单调性": round(m["quantile_monotonicity"], 2),
+                    "Q5-Q1 年化价差": f"{m['q5_q1_spread_ann']:+.2%}",
+                    "Qlib 多头超额年化": f"{m['long_only_excess_ann_ret']:+.2%}",
+                    "多头 IR": round(m["long_only_ir"], 2),
+                    "多空 Sharpe": round(m["sharpe_ratio"], 2),
+                    "最大回撤": f"{m['max_drawdown']:.2%}",
+                    "2022 IC": round(yr["2022"]["rank_ic"], 4),
+                    "2023 IC": round(yr["2023"]["rank_ic"], 4),
+                    "2024 IC": round(yr["2024"]["rank_ic"], 4),
+                    "2025 IC": round(yr["2025"]["rank_ic"], 4),
+                    "2026 IC": round(yr["2026"]["rank_ic"], 4),
+                }
+            )
+        st.dataframe(pd.DataFrame(ms_rows), use_container_width=True, hide_index=True)
+
+        ms_left, ms_right = st.columns(2)
+        with ms_left:
+            sel_ms_nav = st.selectbox(
+                "查看 2022–2026 五年样本外五分位分层净值曲线 (Q1~Q5) 与多头超额净值",
+                [r["variant"] for r in c_res],
+                index=len(c_res) - 1,
+            )
+            nav_r = next(r for r in c_res if r["variant"] == sel_ms_nav)
+            nc = nav_r["oos_metrics"]["quantile_nav_curves"]
+            nd = nav_r["oos_metrics"]["curve_dates"]
+            fig_mnav = go.Figure()
+            for qk, col_h, lbl_h in [
+                ("Q1", "#ff4d4f", "Q1 (最低 20%)"),
+                ("Q3", "#bfbfbf", "Q3 (中间 20%)"),
+                ("Q5", "#52c41a", "Q5 (最高 20% 多头)"),
+                ("Long_Only_Q5_Excess", "#eb2f96", "Qlib 多头扣费超额净值 (Q5-EW)"),
+                ("Long_Short_Net", "#1677ff", "多空对冲扣费净值 (0.5Q5-0.5Q1)"),
+            ]:
+                if qk in nc:
+                    fig_mnav.add_trace(
+                        go.Scatter(
+                            x=nd[: len(nc[qk])],
+                            y=nc[qk],
+                            mode="lines",
+                            name=lbl_h,
+                            line={"color": col_h, "width": 2.8 if "Long" in qk or qk == "Q5" else 1.6},
+                        )
+                    )
+            fig_mnav.update_layout(
+                title=f"{chosen_pool} · {chosen_hor} · {sel_ms_nav} 五年样本外累计净值 (2022–2026)",
+                xaxis_title="交易日期",
+                yaxis_title="累计净值 (2021-12-31 = 1.0)",
+                height=410,
+            )
+            st.plotly_chart(fig_mnav, use_container_width=True)
+
+        with ms_right:
+            fig_yr = go.Figure()
+            years_x = ["2022", "2023", "2024", "2025", "2026"]
+            for r in c_res:
+                if any(k in r["variant"] for k in ("Qlib-LGBM", "AQuA", "RDAgent", "FinEvo")):
+                    fig_yr.add_trace(
+                        go.Bar(
+                            name=r["variant"],
+                            x=years_x,
+                            y=[r["oos_metrics"]["yearly_2022_2026"][y]["rank_ic"] for y in years_x],
+                        )
+                    )
+            fig_yr.update_layout(
+                barmode="group",
+                title=f"{chosen_pool} · {chosen_hor} · 2022–2026 逐年样本外 RankIC 稳定性对照",
+                xaxis_title="样本外年份",
+                yaxis_title="Yearly Mean RankIC",
+                height=410,
+            )
+            st.plotly_chart(fig_yr, use_container_width=True)
+
+        live_q_entry = next((r for r in reversed(c_res) if r.get("evolution_events")), None)
+        if live_q_entry and live_q_entry.get("evolution_events"):
+            st.markdown("#### 🧬 `Qwen4-35B-A3B` 跨股池多周期博弈在线诊断与动态合成 AST 因子实录")
+            st.dataframe(pd.DataFrame(live_q_entry["evolution_events"]), use_container_width=True, hide_index=True)
+    else:
+        st.info("正在生成 15 年跨周期三大股池多频博弈结果 `artifacts/multiscale_3pools_15yr.json`...")
 
 with tab1:
     best_ric_row = max(results, key=lambda x: x["held_out_metrics"]["rank_ic_mean"])

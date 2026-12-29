@@ -203,3 +203,49 @@ def test_finevo_continual_online_market_adaptive_vs_aqua_frozen_zero_leakage() -
     assert len(finevo_res["online_evolution_trace"]) >= 10
     assert finevo_res["held_out_metrics"]["rank_ic_mean"] > 0.15
 
+
+def test_multiscale_18_factor_tensor_and_online_multigame_zero_leakage() -> None:
+    import pandas as pd
+    from finrsi.multiscale_evolution import (
+        SafeMultiScaleASTCompiler,
+        prepare_universe_tensor,
+        run_pool_horizon_experiment,
+    )
+
+    # Build a synthetic 15-year (2012-2026) HFQ panel for 24 stocks and verify causal multi-horizon execution
+    dates = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2011-09-01", "2026-12-25")]
+    t_len, n_s = len(dates), 24
+    rng = np.random.default_rng(123)
+    mkt_r = rng.normal(0.0002, 0.011, size=t_len)
+    bench_c = 3000.0 * np.cumprod(1.0 + mkt_r)
+
+    rets = mkt_r[:, None] + rng.normal(0.0, 0.018, size=(t_len, n_s))
+    closes = 20.0 * np.cumprod(1.0 + rets, axis=0)
+    opens = closes * (1.0 + rng.normal(0.0, 0.004, size=(t_len, n_s)))
+    highs = np.maximum(opens, closes) * (1.0 + np.abs(rng.normal(0.0, 0.006, size=(t_len, n_s))))
+    lows = np.minimum(opens, closes) * (1.0 - np.abs(rng.normal(0.0, 0.006, size=(t_len, n_s))))
+    vols = rng.uniform(1e4, 2e5, size=(t_len, n_s))
+    turns = rng.uniform(0.4, 6.0, size=(t_len, n_s))
+
+    mock_npz = {
+        "calendar": np.array(dates),
+        "TESTPOOL_open": opens,
+        "TESTPOOL_high": highs,
+        "TESTPOOL_low": lows,
+        "TESTPOOL_close": closes,
+        "TESTPOOL_vol": vols,
+        "TESTPOOL_turn": turns,
+        "TESTPOOL_bench_close": bench_c,
+    }
+    ut = prepare_universe_tensor(mock_npz, "TESTPOOL")
+    assert ut.features_18.shape == (t_len, n_s, 18)
+
+    ast_fn = SafeMultiScaleASTCompiler.compile_expr("add(mul(0.5, t1_game), mul(rev_5d, sigmoid(turn_cool)))")
+    assert ast_fn(ut.features_18[200]).shape == (n_s,)
+
+    cell = run_pool_horizon_experiment(ut, horizon_days=5, horizon_tag="MF_5D", cost_bps=10.0, llm_client=None)
+    assert len(cell["results"]) == 7
+    for r in cell["results"]:
+        assert r["oos_metrics"]["leakage_violations"] == 0
+        assert set(r["oos_metrics"]["yearly_2022_2026"].keys()) == {"2022", "2023", "2024", "2025", "2026"}
+
