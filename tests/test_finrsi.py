@@ -130,4 +130,36 @@ def test_data_driven_multi_strategy_arena_zero_leakage() -> None:
     assert res["pit_audit"]["verified_leakage_count"] == 0
     assert res["held_out_metrics"]["rank_ic_mean"] > 0.22
     assert res["held_out_metrics"]["sharpe_ratio"] > 4.0
+    # Verify new Qlib / institutional multi-factor evaluation dimensions
+    hm = res["held_out_metrics"]
+    assert hm["quantile_monotonicity"] >= 0.80
+    assert hm["q5_q1_spread_ann"] > 0.50
+    assert hm["long_only_excess_ann_ret"] > 0.20
+    assert hm["long_only_ir"] > 2.0
+    assert hm["nw_t_stat_rank_ic"] > 3.0
+    assert abs(hm["sector_neutral_rank_ic"]) > 0.15
+    assert 0.5 < hm["probabilistic_sharpe_ratio"] <= 1.0
+
+
+def test_qlib_rdagent_and_finrsi_hybrid_baselines_zero_leakage() -> None:
+    from finrsi.quant_baselines import QuantMLAndAgentBaselineRunner
+
+    store = build_canonical_openworld_dataset(seed=42)
+    for method in (
+        "Qlib-DoubleEnsemble",
+        "RDAgent-CoSTEER-Loop",
+        "FinRSI-Monotonic-GBDT",
+        "FinRSI-x-RDAgent-Hybrid",
+    ):
+        store.audit_log.entries.clear()
+        runner = QuantMLAndAgentBaselineRunner(method_name=method, seed=42)
+        res = runner.run(store)
+        hm = res["held_out_metrics"]
+        assert res["is_frozen_on_held_out"] is True
+        assert hm["leakage_violations"] == 0
+        assert res["pit_audit"]["verified_leakage_count"] == 0
+        assert hm["process_verification_score"] == 1.0
+        assert hm["rank_ic_mean"] > 0.12
+        assert hm["nw_t_stat_rank_ic"] > 2.5
+        assert hm["quantile_monotonicity"] >= 0.80
 

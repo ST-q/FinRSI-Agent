@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![ModelScope Dataset](https://img.shields.io/badge/ModelScope_Dataset-FinRSI--OpenWorld--Bench-624aff)](https://modelscope.cn/datasets/AAAlife/FinRSI-OpenWorld-Bench)
 [![ModelScope Studio](https://img.shields.io/badge/ModelScope_Studio-FinRSI--Studio-722ed1)](https://modelscope.cn/studios/AAAlife/FinRSI-Studio)
-[![Tests](https://img.shields.io/badge/pytest-6%2F6_passed-brightgreen)](./tests/test_finrsi.py)
+[![Tests](https://img.shields.io/badge/pytest-7%2F7_passed-brightgreen)](./tests/test_finrsi.py)
 
 > **ModelScope AI Open League 2027 (魔搭 AI 公开赛 2027)**  
 > **Primary Track**: Direction 4 · Topic 4.2 — *Open-World Stock Trend Prediction Research Agent: Recursive Self-Improvement & Cross-Cycle Evaluation*  
@@ -82,22 +82,30 @@ flowchart LR
 
 > **Key Finding**: Without validation-gated rollback, `RSI-Ungated-NoRollback` accepts an over-extrapolated universal-contrarian patch after observing the Round-3 bear shock, causing its `bull_growth` RankIC to collapse to **`-0.0896`**. **`FinRSI-Full-Gated`** automatically detects the validation regression (`composite delta -0.3368`, `worst-regime RankIC drop 0.1730`), rolls back the harmful patch, and maintains **positive RankIC across all three market regimes**.
 
-### 3.3 10-Strategy Concurrent RSI Arena on Real 2024–2026 A-Share 5-Sector 28-Stock Multi-Modal PIT Benchmark
+### 3.3 17-Method Unified Comparison Against Microsoft Qlib, RD-Agent CoSTEER, & GP Symbolic Alpha
 
-Evaluated on **19,544 real daily QFQ bars (`2024-01-01 ~ 2026-12-25`) + 336 CNINFO initial-actual-disclosure-date (`实际披露`) quarterly financial filings + 404 PIT events** across 5 sectors and 28 A-share leaders (Tech Semiconductor, New Energy, Biopharma, Consumer Staples, AI Compute & Manufacturing; full report in [`artifacts/real_ashare_28_arena.md`](./artifacts/real_ashare_28_arena.md) and [`artifacts/canonical_24_arena.md`](./artifacts/canonical_24_arena.md)):
+We benchmark **5 paradigm families (17 methods)** under identical strict Point-in-Time isolation (`0` leakage) across **19,544 real daily QFQ bars (`2024-01-01 ~ 2026-12-25`) + 336 CNINFO initial-actual-disclosure-date (`实际披露`) filings + 404 PIT events** (28 A-share leaders across 5 sectors) and the **Canonical 24-Stock Multi-Regime PIT Benchmark (`Seed=42`)**, evaluated with **institutional Qlib / Barra multi-factor protocols** (`RankIC`, `Newey-West HAC t-Stat`, `Sector-Neutral RankIC`, `5-Quantile Monotonicity Q1..Q5`, `Q5-Q1 Spread`, `Qlib Long-Only Top-Quintile Net Excess Return & IR`, `L/S Sharpe`, `Sortino`, `Probabilistic Sharpe Ratio PSR`; full tables in [`artifacts/real_ashare_28_arena.md`](./artifacts/real_ashare_28_arena.md) and [`artifacts/canonical_24_arena.md`](./artifacts/canonical_24_arena.md)):
 
-| Strategy / Variant | Real 28-Stock Held-Out IC | Real 28-Stock RankIC | Real RankIC IR | Real Net Sharpe | Real Ann. Ret | Canonical 24-Stock RankIC | Canonical Net Sharpe | PIT Leakage |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Static-Baseline** (No RSI) | -0.0220 | +0.0138 | +0.04 | +0.67 | +15.56% | -0.0393 | -1.91 | `0` |
-| **Single-Turn-Reflection** (No Persistence) | -0.0220 | +0.0138 | +0.04 | +0.72 | +17.23% | -0.0355 | -2.23 | `0` |
-| **RSI-Memory-Only** (L2 Rules Only) | +0.0076 | +0.0306 | +0.10 | +1.07 | +28.24% | +0.1563 | +4.28 | `0` |
-| **RSI-Ungated-NoRollback** | +0.0215 | -0.0060 | -0.02 | -0.63 | -18.51% | +0.1633 | +1.69 | `0` |
-| **FinRSI-Full-Gated** (Rule + Skill Gate) | -0.0071 | +0.0346 | +0.11 | +0.61 | +12.59% | +0.2254 | +2.99 | `0` |
-| **Pooled-Ridge-RiskParity-RSI** (Unconstrained) | -0.0542 | -0.0581 | -0.19 | -0.74 | -17.29% | **+0.2919** | **+7.02** | `0` |
-| **Hypothesis-Tournament-RSI** (62.5% Canonical Acc) | -0.0506 | -0.0551 | -0.16 | -0.32 | -11.15% | +0.2809 | +5.41 | `0` |
-| **EconPrior-Constrained-RSI (Best Real A-Share)** | **+0.0436** | **+0.0506** | **+0.21** | **+1.53** | **+39.04%** | +0.1420 | +2.73 | `0` |
+| Paradigm Family | Method / Baseline | Real 28-Stock RankIC | Real Q-Mono | Real Q5-Q1 Spread | Real Qlib Long-Only Excess (IR) | Real L/S Sharpe (PSR) | Canonical 24-Stock RankIC (NW t) | Canonical L/S Sharpe | PIT Leakage |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. Agent Ablation** | **Static-Baseline** | +0.0138 | +0.70 | +43.04% | +2.88% (+0.24) | +0.67 (70.9%) | -0.0393 (-0.37) | -1.91 | `0` |
+| **1. Agent Ablation** | **RSI-Ungated-NoRollback** | -0.0060 | -0.70 | -31.86% | -34.96% (-1.51) | -0.63 (30.5%) | +0.1633 (+1.49) | +1.69 | `0` |
+| **1. Agent Ablation** | **FinRSI-Full-Gated** | +0.0346 | +0.70 | +32.99% | -8.84% (-0.14) | +0.61 (68.9%) | +0.2254 (+2.98) | +2.99 | `0` |
+| **2. Qlib ML Zoo** | **Qlib-LGBM-HistGBDT** (`Alpha16-PIT`) | -0.0254 | -0.30 | -58.47% | -28.88% (-1.63) | -1.18 (16.4%) | +0.1468 (+3.06) | +1.89 | `0` |
+| **2. Qlib ML Zoo** | **Qlib-MLP-AlphaNet** (`DNN/MLP`) | -0.0456 | -0.80 | -15.00% | -5.49% (-0.02) | -0.40 (37.5%) | +0.2114 (+3.23) | +5.03 | `0` |
+| **2. Qlib ML Zoo** | **Qlib-DoubleEnsemble** *(Zhang et al., ICDM'20)* | -0.0304 | -0.70 | -32.12% | -16.86% (-0.78) | -0.81 (25.6%) | +0.1349 (+2.86) | +3.10 | `0` |
+| **3. Symbolic & RD-Agent** | **AlphaForge-GP-Symbolic** *(Genetic AST)* | -0.0509 | -0.50 | -69.03% | -48.76% (-2.83) | -2.30 (4.6%) | +0.2381 (+3.85) | +4.44 | `0` |
+| **3. Symbolic & RD-Agent** | **RDAgent-CoSTEER-Loop** *(Yang et al., 2025)* | -0.0427 | -0.70 | -34.39% | -17.53% (-0.84) | -0.87 (23.2%) | **+0.3169 (+5.20)** | **+10.73** | `0` |
+| **4. FinRSI Statistical** | **Pooled-Ridge-RiskParity-RSI** | -0.0581 | -0.20 | -34.46% | -12.07% (-0.32) | -0.74 (28.7%) | +0.2919 (+6.05) | +7.02 | `0` |
+| **5. FinRSI Econ-Grounded** | **FinRSI-Monotonic-GBDT** *(+Econ Priors on GBDT)* | +0.0277 | +0.40 | +9.37% | -12.19% (-0.57) | +0.80 (75.2%) | +0.2406 (+5.11) | +6.51 | `0` |
+| **5. FinRSI Econ-Grounded** | **FinRSI-x-RDAgent-Hybrid** *(Lit-Symbolic + Gate)* | +0.0454 | **+0.70** | **+50.04%** | +24.25% (+1.02) | +1.33 (86.3%) | +0.2260 (+5.06) | +6.27 | `0` |
+| **5. FinRSI Econ-Grounded** | **EconPrior-Constrained-RSI** *(Best Real A-Share)* | **+0.0506** | +0.50 | +47.59% | **+39.92% (+1.35)** | **+1.53 (90.3%)** | +0.1420 (+2.70) | +2.73 | `0` |
 
-> **Core Scientific Insight on Real Non-Stationary Markets**: Unconstrained statistical self-improvement (`Pooled-Ridge-RiskParity-RSI`) dominates stationary/semi-stationary distributions (`RankIC +0.2919`, `Sharpe +7.02`), but on real 2024–2026 A-share cycles it learns anti-economic negative weights on ROE quality (`-0.19`) during the 2025 thematic rally and suffers reversal drawdowns in late 2026. Enforcing **Economic Monotonicity Priors (`w >= 0` on ROE Moat, CNINFO PEAD, Verified Catalyst, and Turnover Blow-Off Fade) + Diversification Caps + ValidationGate Rollback (`EconPrior-Constrained-RSI`)** prevents speculative sign-inversion and achieves **`+0.0506` Held-Out RankIC (`3.67x` over Static Baseline) and `+1.53` Net Sharpe (`+39.04%` annualized excess return)** with `0` lookahead leakage.
+> **Paired Causal Findings Across Qlib, RD-Agent, and FinRSI**:
+> 1. **Stationary vs. Non-Stationary Regime Shift**: Under stationary structural regimes (`Canonical 24-Stock`), **`RDAgent-CoSTEER-Loop`** (`RankIC +0.3169`, `NW t +5.20`, `Q-Mono +1.00`, `L/S Sharpe +10.73`), **`AlphaForge-GP-Symbolic`** (`Long-Only Excess +95.67%`), and **`Qlib-MLP-AlphaNet`** (`RankIC +0.2114`) achieve exceptional out-of-sample alpha. However, on **real 2024–2026 A-share cycles**, unconstrained tabular ML and unconstrained symbolic discovery fit speculative 2025 thematic features (negative ROE quality weights and high-turnover lottery chasing), inverting out-of-sample during the late-2026 fundamental reversion.
+> 2. **Two Clean Controlled Ablations**:
+>    - *On Qlib Tabular GBDT*: Adding FinRSI's economic monotonicity constraints (`monotonic_cst`) + `ValidationGate` (`Qlib-LGBM-HistGBDT` → **`FinRSI-Monotonic-GBDT`**) flips Real A-Share Held-Out RankIC from **`-0.0254` → `+0.0277`** and L/S Sharpe from **`-1.18` → `+0.80`**.
+>    - *On RD-Agent Symbolic Factor Synthesis*: Grounding CoSTEER symbolic AST discovery in financial literature economic priors + `ValidationGate` (`RDAgent-CoSTEER-Loop` → **`FinRSI-x-RDAgent-Hybrid`** & **`EconPrior-Constrained-RSI`**) flips Held-Out RankIC from **`-0.0427` → `+0.0454` / `+0.0506`**, reaching **`+50.04%` Q5-Q1 quintile spread (`Q-Mono +0.70`, `MaxDD 12.49%`)** and **`+39.92%` Qlib Long-Only Net Excess Return (`IR +1.35`, `PSR 90.3%`)**.
 
 ---
 

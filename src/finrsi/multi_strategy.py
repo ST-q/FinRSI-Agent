@@ -542,10 +542,29 @@ def run_multi_strategy_arena(
     store: PITSnapshotStore,
     benchmark_label: str,
     baseline_results: list[dict[str, Any]] | None = None,
+    include_quant_ml_zoo: bool = True,
     output_json: Path | None = None,
     output_md: Path | None = None,
 ) -> dict[str, Any]:
-    results: list[dict[str, Any]] = list(baseline_results or [])
+    from finrsi.quant_baselines import METHOD_FAMILY_MAP, QuantMLAndAgentBaselineRunner
+
+    results: list[dict[str, Any]] = []
+    for base_r in list(baseline_results or []):
+        r_copy = dict(base_r)
+        r_copy.setdefault("family", METHOD_FAMILY_MAP.get(r_copy["variant"], "1. Agent Ablation"))
+        results.append(r_copy)
+
+    if include_quant_ml_zoo:
+        for ml_method in (
+            "Qlib-LGBM-HistGBDT",
+            "Qlib-MLP-AlphaNet",
+            "Qlib-DoubleEnsemble",
+            "AlphaForge-GP-Symbolic",
+            "RDAgent-CoSTEER-Loop",
+        ):
+            store.audit_log.entries.clear()
+            q_runner = QuantMLAndAgentBaselineRunner(method_name=ml_method)
+            results.append(q_runner.run(store))
 
     for mode in (
         "CS-SparseIC-RSI",
@@ -556,25 +575,61 @@ def run_multi_strategy_arena(
     ):
         store.audit_log.entries.clear()
         runner = DataDrivenRSIStrategyRunner(strategy_mode=mode, enable_validation_gate=True)
-        results.append(runner.run(store))
+        res = runner.run(store)
+        res["family"] = METHOD_FAMILY_MAP.get(mode, "4. FinRSI Statistical")
+        results.append(res)
+
+    if include_quant_ml_zoo:
+        for hybrid_method in (
+            "FinRSI-Monotonic-GBDT",
+            "FinRSI-x-RDAgent-Hybrid",
+        ):
+            store.audit_log.entries.clear()
+            h_runner = QuantMLAndAgentBaselineRunner(method_name=hybrid_method)
+            results.append(h_runner.run(store))
 
     lines = [
-        f"# FinRSI-Agent Multi-Strategy RSI Optimization Arena ({benchmark_label})",
+        f"# FinRSI-Agent Comprehensive Quant ML, RD-Agent/Qlib & RSI Arena ({benchmark_label})",
         "",
-        "| Strategy / Variant | Dir Acc | IC | Held-Out RankIC | RankIC IR | Net Sharpe | Ann. Ret | Max DD | Process Score | `bull_growth` RankIC | `bear_drawdown` RankIC | `sideways_rotation` RankIC | PIT Leakage |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "## 1. Cross-Sectional Factor Alpha, Sector-Neutral IC, & 5-Quantile Stratification (Qlib / Institutional Protocol)",
+        "",
+        "| Family | Method / Variant | IC | RankIC | RankIC IR | NW t-Stat | Sec-Neutral RankIC | Q-Mono | Q5-Q1 Spread | Qlib Long-Only Excess | Long-Only IR | L/S Sharpe | Sortino | PSR | Max DD | PIT Leakage |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in results:
         m = r["held_out_metrics"]
+        fam = r.get("family", "-")
+        lines.append(
+            f"| {fam} | **{r['variant']}** | {m['ic_mean']:+.4f} | "
+            f"**{m['rank_ic_mean']:+.4f}** | {m['rank_ic_ir']:+.2f} | {m.get('nw_t_stat_rank_ic', 0.0):+.2f} | "
+            f"{m.get('sector_neutral_rank_ic', 0.0):+.4f} | {m.get('quantile_monotonicity', 0.0):+.2f} | "
+            f"{m.get('q5_q1_spread_ann', 0.0):+.2%} | **{m.get('long_only_excess_ann_ret', 0.0):+.2%}** | "
+            f"{m.get('long_only_ir', 0.0):+.2f} | **{m['sharpe_ratio']:+.2f}** | "
+            f"{m.get('sortino_ratio', 0.0):+.2f} | {m.get('probabilistic_sharpe_ratio', 0.5):.1%} | "
+            f"{m['max_drawdown']:.2%} | `{m['leakage_violations']}` |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 2. Cross-Regime Generalization & Process Verification Breakdown",
+            "",
+            "| Method / Variant | Dir Acc | Process Score | `bull_growth` RankIC | `bear_drawdown` RankIC | `sideways_rotation` RankIC | Q1 Ann | Q2 Ann | Q3 Ann | Q4 Ann | Q5 Ann |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+    )
+    for r in results:
+        m = r["held_out_metrics"]
         rb = m["regime_breakdown"]
+        qa = m.get("quantile_ann_returns", {})
         b_ric = rb.get("bull_growth", {}).get("rank_ic", 0.0)
         d_ric = rb.get("bear_drawdown", {}).get("rank_ic", 0.0)
         s_ric = rb.get("sideways_rotation", {}).get("rank_ic", 0.0)
         lines.append(
-            f"| **{r['variant']}** | {m['directional_accuracy']:.2%} | {m['ic_mean']:+.4f} | "
-            f"**{m['rank_ic_mean']:+.4f}** | {m['rank_ic_ir']:+.2f} | **{m['sharpe_ratio']:+.2f}** | "
-            f"{m['annualized_return']:+.2%} | {m['max_drawdown']:.2%} | {m['process_verification_score']:.4f} | "
-            f"{b_ric:+.4f} | {d_ric:+.4f} | {s_ric:+.4f} | `{m['leakage_violations']}` |"
+            f"| **{r['variant']}** | {m['directional_accuracy']:.2%} | {m['process_verification_score']:.4f} | "
+            f"{b_ric:+.4f} | {d_ric:+.4f} | {s_ric:+.4f} | "
+            f"{qa.get('Q1', 0.0):+.1%} | {qa.get('Q2', 0.0):+.1%} | {qa.get('Q3', 0.0):+.1%} | "
+            f"{qa.get('Q4', 0.0):+.1%} | **{qa.get('Q5', 0.0):+.1%}** |"
         )
 
     md = "\n".join(lines) + "\n"
